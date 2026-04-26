@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vista Explosionada — API Ingeniería</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:     #0a111e;
+      --cyan:   #00d8ff;
+      --gold:   #c9a227;
+      --green:  #00ff9f;
+      --purple: #a78bfa;
+      --text:   #d6e4ff;
+      --mono:   'Roboto Mono', 'Courier New', monospace;
+    }
+
+    html { scroll-behavior: auto; }
+
+    body {
+      background: var(--bg);
+      font-family: var(--mono);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── intro spacer so the pin section starts off-screen ── */
+    .intro {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 20px;
+      text-align: center;
+      padding: 40px;
+      position: relative;
+      z-index: 2;
+    }
+    .intro__tag   { font-size: 9px; letter-spacing: 5px; color: rgba(0,216,255,.45); text-transform: uppercase; }
+    .intro__title { font-size: clamp(28px, 5vw, 56px); letter-spacing: 6px; color: #e8f2ff; font-weight: 700; text-transform: uppercase; line-height: 1.1; }
+    .intro__sub   { font-size: 10px; letter-spacing: 3px; color: rgba(201,162,39,.7); text-transform: uppercase; }
+    .intro__cta   {
+      margin-top: 32px;
+      font-size: 9px;
+      letter-spacing: 3px;
+      color: rgba(0,216,255,.5);
+      text-transform: uppercase;
+      animation: pulse-down 2s ease-in-out infinite;
+    }
+    @keyframes pulse-down {
+      0%,100% { opacity:.4; transform: translateY(0); }
+      50%      { opacity:1;  transform: translateY(6px); }
+    }
+
+    /* ── background grid ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,216,255,.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,216,255,.018) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── CRT scanlines ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 2px,
+        rgba(0,0,0,.04) 2px, rgba(0,0,0,.04) 4px
+      );
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* ── pinned section ── */
+    .pin-section {
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── scene: full viewport centered ── */
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── 3-D tilted stage ── */
+    .stage-wrap {
+      position: relative;
+      width: min(700px, 90vw);
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 680 / 300;
+      transform: perspective(1000px) rotateX(18deg) rotateY(-4deg);
+      transform-style: preserve-3d;
+    }
+
+    .layer {
+      position: absolute;
+      inset: 0;
+      will-change: transform;
+    }
+    .layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* ── labels ── */
+    .label {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: clamp(7px, 1.1vw, 9px);
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity, transform;
+      /* placed via JS; right-side anchoring */
+      left: calc(100% + 18px);
+      transform: translateX(-8px);
+    }
+    .label-line {
+      flex-shrink: 0;
+      width: 26px;
+      height: 1px;
+      opacity: .6;
+    }
+
+    /* ── corner marks ── */
+    .corner {
+      position: fixed;
+      width: 44px;
+      height: 44px;
+      opacity: .28;
+      z-index: 20;
+    }
+    .tl { top: 14px; left: 14px; }
+    .tr { top: 14px; right: 14px; }
+    .bl { bottom: 14px; left: 14px; }
+    .br { bottom: 14px; right: 14px; }
+
+    /* ── progress bar ── */
+    .progress-bar {
+      position: fixed;
+      left: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2px;
+      height: 130px;
+      background: rgba(0,216,255,.1);
+      border-radius: 2px;
+      z-index: 50;
+    }
+    .progress-fill {
+      width: 100%;
+      height: 0%;
+      background: var(--cyan);
+      border-radius: 2px;
+      box-shadow: 0 0 7px var(--cyan);
+      position: absolute;
+      bottom: 0;
+      transition: height .08s;
+    }
+    .progress-label {
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 7px;
+      color: rgba(0,216,255,.4);
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    /* ── outro spacer ── */
+    .outro {
+      height: 60vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      letter-spacing: 4px;
+      color: rgba(0,216,255,.25);
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── Intro ─── -->
+  <section class="intro">
+    <div class="intro__tag">API Ingeniería · Estudio Perullini · Jujuy ARG · 2026</div>
+    <div class="intro__title">Vista<br>Explosionada</div>
+    <div class="intro__sub">Análisis de Componentes Constructivos · Rev. A</div>
+    <div class="intro__cta">↓ &nbsp; Scroll para explotar las capas &nbsp; ↓</div>
+  </section>
+
+  <!-- ─── Pinned explosion section ─── -->
+  <section class="pin-section" id="pinSection">
+    <div class="scene" id="scene">
+      <div class="stage-wrap" id="stageWrap">
+
+        <div class="stage" id="stage">
+
+          <!-- CAPA 01: FUNDACIONES -->
+          <div class="layer" id="L1">
+            <img src="capabase.png" alt="Fundaciones"
+              style="filter:drop-shadow(0 0 7px #a78bfa99) drop-shadow(0 0 20px #a78bfa33);">
+          </div>
+
+          <!-- CAPA 02: ESTRUCTURA DE VIGAS -->
+          <div class="layer" id="L2">
+            <img src="vigas.png" alt="Estructura de Vigas"
+              style="filter:drop-shadow(0 0 7px #c9a22799) drop-shadow(0 0 20px #c9a22733);">
+          </div>
+
+          <!-- CAPA 03: INSTALACIONES MEP -->
+          <div class="layer" id="L3">
+            <img src="instalaciones.png" alt="Instalaciones MEP"
+              style="filter:drop-shadow(0 0 7px #00ff9f99) drop-shadow(0 0 20px #00ff9f33);">
+          </div>
+
+          <!-- CAPA 04: FACHADA FINAL -->
+          <div class="layer" id="L4">
+            <img src="fachada.png" alt="Fachada Final"
+              style="filter:drop-shadow(0 0 7px #00d8ff99) drop-shadow(0 0 20px #00d8ff33);">
+          </div>
+
+        </div><!-- /stage -->
+
+        <!-- Labels — in stage-wrap space so they travel with the wrap -->
+        <div class="label" id="lbl1" style="color:var(--purple);filter:drop-shadow(0 0 5px #a78bfa88);">
+          <div class="lbl-line" style="width:26px;height:1px;background:var(--purple);opacity:.6;flex-shrink:0;"></div>
+          01 — Fase I: Fundaciones
+        </div>
+        <div class="label" id="lbl2" style="color:var(--gold);filter:drop-shadow(0 0 5px #c9a22788);">
+          <div class="lbl-line" style="width:26px;height:1px;background:var(--gold);opacity:.6;flex-shrink:0;"></div>
+          02 — Estructura de Vigas
+        </div>
+        <div class="label" id="lbl3" style="color:var(--green);filter:drop-shadow(0 0 5px #00ff9f88);">
+          <div class="lbl-line" style="width:26px;height:1px;background:var(--green);opacity:.6;flex-shrink:0;"></div>
+          03 — Instalaciones MEP
+        </div>
+        <div class="label" id="lbl4" style="color:var(--cyan);filter:drop-shadow(0 0 5px #00d8ff88);">
+          <div class="lbl-line" style="width:26px;height:1px;background:var(--cyan);opacity:.6;flex-shrink:0;"></div>
+          04 — Fachada Final
+        </div>
+
+      </div><!-- /stage-wrap -->
+    </div><!-- /scene -->
+  </section>
+
+  <!-- ─── Outro ─── -->
+  <div class="outro">· Fin del análisis estructural ·</div>
+
+  <!-- ─── Corner marks ─── -->
+  <svg class="corner tl" viewBox="0 0 44 44"><polyline points="0,18 0,0 18,0" stroke="#00d8ff" stroke-width="1.5" fill="none"/><text x="3" y="30" font-size="6" fill="#00d8ff" font-family="monospace" letter-spacing="1">A1</text></svg>
+  <svg class="corner tr" viewBox="0 0 44 44"><polyline points="44,18 44,0 26,0" stroke="#00d8ff" stroke-width="1.5" fill="none"/><text x="2" y="30" font-size="6" fill="#00d8ff" font-family="monospace">REV.A</text></svg>
+  <svg class="corner bl" viewBox="0 0 44 44"><polyline points="0,26 0,44 18,44" stroke="#00d8ff" stroke-width="1.5" fill="none"/><text x="3" y="22" font-size="6" fill="#00d8ff" font-family="monospace">2026</text></svg>
+  <svg class="corner br" viewBox="0 0 44 44"><polyline points="44,26 44,44 26,44" stroke="#00d8ff" stroke-width="1.5" fill="none"/><text x="0" y="22" font-size="6" fill="#00d8ff" font-family="monospace">API·ENG</text></svg>
+
+  <!-- ─── Progress bar ─── -->
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+    <div class="progress-label">EXPLOSIÓN</div>
+  </div>
+
+  <!-- ─── GSAP + ScrollTrigger ─── -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    // ── Layer config: spread = how far up each layer travels (relative) ──
+    // 0 = stays fixed (foundations), 1 = travels full MAX_PX (facade)
+    const MAX_PX = 200;
+    const layers = [
+      { el: document.getElementById('L1'), lbl: document.getElementById('lbl1'), spread: 0.00 },
+      { el: document.getElementById('L2'), lbl: document.getElementById('lbl2'), spread: 0.28 },
+      { el: document.getElementById('L3'), lbl: document.getElementById('lbl3'), spread: 0.60 },
+      { el: document.getElementById('L4'), lbl: document.getElementById('lbl4'), spread: 1.00 },
+    ];
+
+    const stage       = document.getElementById('stage');
+    const stageWrap   = document.getElementById('stageWrap');
+    const progressFill= document.getElementById('progressFill');
+
+    // ── Compute vertical center of each layer relative to stageWrap ──
+    // Stage aspect ratio 680:300 = 0.441h; labels positioned at vertical midpoint of each layer
+    function layerTopInWrap(spreadFactor, progress) {
+      const wrapH  = stageWrap.offsetHeight;
+      const stageH = stage.offsetHeight;
+      const stageTop = (wrapH - stageH) / 2;   // stage is vertically centered in wrap
+      const layerMid = stageTop + stageH / 2;   // midpoint of layer in collapsed state
+      return layerMid - progress * MAX_PX * spreadFactor;
+    }
+
+    // ── Position labels vertically to track their layer ──
+    function positionLabels(progress) {
+      layers.forEach(({ lbl, spread }) => {
+        const topPx = layerTopInWrap(spread, progress);
+        lbl.style.top = topPx + 'px';
+        lbl.style.transform = `translateY(-50%) translateX(${progress < 0.08 ? '-8px' : '0px'})`;
+      });
+    }
+
+    // ── Main scroll-driven animation ──
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: '#pinSection',
+        start: 'top top',
+        end: '+=250%',
+        pin: true,
+        scrub: 1.2,
+        onUpdate: self => {
+          const p = self.progress;
+          progressFill.style.height = (p * 100) + '%';
+          positionLabels(p);
+        },
+      }
+    });
+
+    // Animate each layer upward
+    layers.forEach(({ el, spread }) => {
+      tl.to(el, { y: -(spread * MAX_PX), ease: 'none' }, 0);
+    });
+
+    // Animate labels: fade in as layers spread
+    layers.forEach(({ lbl, spread }, i) => {
+      // Labels for higher layers (larger spread) appear later
+      const startRatio = spread * 0.25;
+      tl.to(lbl, { opacity: 1, ease: 'power1.in' }, startRatio);
+    });
+
+    // ── Entrance animation ──
+    gsap.fromTo(
+      layers.map(l => l.el),
+      { opacity: 0, y: 50 },
+      { opacity: 1, y: 0, duration: 1.2, stagger: 0.2, ease: 'power3.out', delay: 0.3 }
+    );
+
+    // ── Mousemove tilt (subtle sway on the whole stage) ──
+    const TILT_MAX = 4; // degrees
+    let mouseTarget = { rx: 0, ry: 0 };
+    let mouseCurrent = { rx: 0, ry: 0 };
+
+    document.addEventListener('mousemove', e => {
+      // Normalize to -1 … +1 from screen center
+      const nx = (e.clientX / window.innerWidth  - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      mouseTarget.rx = -ny * TILT_MAX;
+      mouseTarget.ry =  nx * TILT_MAX;
+    });
+
+    // Lerp tilt each frame
+    function tiltLoop() {
+      mouseCurrent.rx += (mouseTarget.rx - mouseCurrent.rx) * 0.06;
+      mouseCurrent.ry += (mouseTarget.ry - mouseCurrent.ry) * 0.06;
+
+      // Apply on top of the base perspective transform
+      const base = `perspective(1000px) rotateX(${18 + mouseCurrent.rx}deg) rotateY(${-4 + mouseCurrent.ry}deg)`;
+      stage.style.transform = base;
+
+      requestAnimationFrame(tiltLoop);
+    }
+    tiltLoop();
+
+    // ── Per-layer horizontal parallax on mousemove (x only — y is owned by ScrollTrigger) ──
+    const setX = layers.map(({ el }) => gsap.quickSetter(el, 'x', 'px'));
+    let mouseX = 0, currentX = 0;
+
+    document.addEventListener('mousemove', e => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 2; // -1 … +1
+    });
+
+    // Piggyback on the existing tiltLoop RAF instead of a second one
+    (function parallaxLoop() {
+      currentX += (mouseX - currentX) * 0.07;
+      layers.forEach(({ spread }, i) => {
+        setX[i](currentX * spread * 14);
+      });
+      requestAnimationFrame(parallaxLoop);
+    })();
+
+    // ── Initial label position ──
+    positionLabels(0);
+    window.addEventListener('resize', () => positionLabels(ScrollTrigger.getAll()[0]?.progress ?? 0));
+  </script>
+</body>
+</html>

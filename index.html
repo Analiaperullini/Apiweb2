@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Estudio de Ingeniería Perullini — Arquitectura bioambiental, cálculo estructural y planificación urbana con soluciones sostenibles en Jujuy, Argentina." />
+  <title>API Ingeniería | Alfredo Perullini Ingeniería</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/main.css" />
+
+  <style>
+    /* ── 3D Cards ─────────────────────────────── */
+    .cards3d-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    @media (max-width: 1024px) { .cards3d-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px)  { .cards3d-grid { grid-template-columns: 1fr; } }
+
+    .card3d-wrap {
+      perspective: 900px;
+      perspective-origin: 50% 50%;
+    }
+    .card3d {
+      position: relative;
+      height: 400px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(201,162,39,0.22);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.45);
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: box-shadow .3s, border-color .3s, transform .55s cubic-bezier(.23,1,.32,1);
+      cursor: pointer;
+      background: #0e1520;
+    }
+    .card3d:hover {
+      border-color: rgba(201,162,39,0.6);
+      box-shadow: 0 28px 72px rgba(0,0,0,0.7), 0 0 0 1px rgba(201,162,39,0.25);
+    }
+
+    /* layers */
+    .c3-bg {
+      position: absolute; inset: -8px;
+      background-size: cover; background-position: center;
+      filter: brightness(.5) saturate(.75);
+      transform: translateZ(-20px);
+      transition: transform .55s cubic-bezier(.23,1,.32,1), filter .3s;
+    }
+    .card3d:hover .c3-bg { filter: brightness(.4) saturate(.8); transform: translateZ(-20px) scale(1.04); }
+
+    .c3-overlay {
+      position: absolute; inset: 0;
+      transform: translateZ(0px);
+      transition: transform .55s cubic-bezier(.23,1,.32,1);
+    }
+    .c3-glow {
+      position: absolute; inset: 0;
+      transform: translateZ(2px);
+      pointer-events: none;
+      transition: background .06s;
+    }
+    .c3-icon {
+      position: absolute; top: 26px; left: 26px;
+      transform: translateZ(20px);
+      transition: transform .55s cubic-bezier(.23,1,.32,1);
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+    }
+    .c3-divider {
+      position: absolute; left: 26px; top: 88px;
+      height: 1px; width: 36px;
+      background: linear-gradient(90deg,#c9a227,transparent);
+      transform: translateZ(22px);
+      transition: width .4s ease;
+    }
+    .card3d:hover .c3-divider { width: 60px; }
+
+    .c3-text {
+      position: absolute; bottom: 76px; left: 26px; right: 26px;
+      transform: translateZ(40px);
+      transition: transform .55s cubic-bezier(.23,1,.32,1);
+    }
+    .c3-text h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 20px; font-weight: 700;
+      color: #f5f3ee; margin: 0 0 8px;
+      line-height: 1.2; letter-spacing: .01em;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+    }
+    .c3-text p {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px; font-weight: 300;
+      color: rgba(245,243,238,.68);
+      margin: 0; line-height: 1.65;
+    }
+    .c3-btn {
+      position: absolute; bottom: 22px; left: 26px;
+      transform: translateZ(60px);
+      opacity: 0; pointer-events: none;
+      transition: opacity .3s ease;
+    }
+    .card3d:hover .c3-btn { opacity: 1; pointer-events: auto; }
+    .c3-btn a {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px; font-weight: 700;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: #1a2644; background: linear-gradient(90deg,#c9a227,#dbb83a);
+      border: none; border-radius: 3px;
+      padding: 7px 18px; text-decoration: none;
+      display: inline-block;
+      box-shadow: 0 4px 14px rgba(201,162,39,0.4);
+    }
+    .c3-particle {
+      position: absolute; width: 7px; height: 7px;
+      border-radius: 50%; pointer-events: none;
+      background: rgba(255,255,255,.95);
+      box-shadow: 0 0 10px 3px rgba(201,162,39,.55), 0 0 3px 1px #fff;
+      transform: translateZ(10px);
+      opacity: 0; transition: opacity .15s;
+    }
+    .card3d:hover .c3-particle { opacity: 1; }
+  </style>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: { DEFAULT: '#c9a227', dark: '#a8841f', light: '#d4b53a' },
+            brand: {
+              dark:   '#1a2644',
+              navy:   '#243158',
+              mid:    '#6b7280',
+              light:  '#f5f3ee',
+              accent: '#2d6a4f',
+            },
+          },
+          fontFamily: {
+            sans:    ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Montserrat', 'system-ui', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    .sc{background:#0d1628;padding:48px 32px;text-align:center;}
+    .sn{font-family:'Montserrat',sans-serif;font-size:clamp(2.8rem,5vw,4rem);font-weight:900;color:#c9a227;line-height:1;margin-bottom:12px;}
+    .sl{font-family:'Montserrat',sans-serif;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.45);}
+  </style>
+</head>
+<body class="font-sans bg-white text-brand-dark antialiased">
+
+  <!-- ══════════════════════════════════════════
+       NAVIGATION
+  ══════════════════════════════════════════ -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 py-5 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between">
+
+      <!-- Logo -->
+      <a href="index.html" class="flex-shrink-0 z-10">
+        <img src="logo horizontal.png" alt="API Ingeniería" class="h-11 sm:h-13 w-auto" />
+      </a>
+
+      <!-- Desktop Menu -->
+      <div class="hidden lg:flex items-center gap-7">
+        <a href="index.html"    class="nav-link active font-display font-semibold text-xs tracking-widest uppercase text-white hover:text-primary transition-colors">Inicio</a>
+        <a href="servicios.html" class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white hover:text-primary transition-colors">Servicios</a>
+
+        <div class="dropdown">
+          <button class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white hover:text-primary transition-colors flex items-center gap-1.5">
+            Especialidad
+            <svg class="w-3 h-3 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="proyectos.html#calculo">Cálculo Estructural</a>
+            <a href="proyectos.html#bioambiental">Arquitectura Bioambiental</a>
+            <a href="proyectos.html#urbano">Proyectos Urbanos</a>
+            <a href="proyectos.html#redes">Redes e Infraestructura</a>
+          </div>
+        </div>
+
+        <a href="proyectos.html" class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white hover:text-primary transition-colors">Proyectos</a>
+        <a href="nosotros.html"  class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white hover:text-primary transition-colors">Quiénes somos</a>
+        <a href="contacto.html"  class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white hover:text-primary transition-colors">Contacto</a>
+        <a href="#presupuesto" class="btn-primary text-xs">Solicitar presupuesto</a>
+      </div>
+
+      <!-- Mobile hamburger -->
+      <button id="mobile-menu-btn" class="lg:hidden text-white z-10 p-1" aria-label="Abrir menú">
+        <svg id="icon-open"  class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <svg id="icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile Panel -->
+    <div id="mobile-menu" class="lg:hidden bg-brand-dark/97 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-6 py-8 space-y-1">
+        <a href="index.html"     class="block font-display font-semibold text-xs tracking-widest uppercase text-primary py-3 border-b border-white/8">Inicio</a>
+        <a href="servicios.html" class="block font-display font-semibold text-xs tracking-widest uppercase text-white/75 hover:text-primary py-3 border-b border-white/8 transition-colors">Servicios</a>
+        <a href="proyectos.html" class="block font-display font-semibold text-xs tracking-widest uppercase text-white/75 hover:text-primary py-3 border-b border-white/8 transition-colors">Proyectos</a>
+        <a href="nosotros.html"  class="block font-display font-semibold text-xs tracking-widest uppercase text-white/75 hover:text-primary py-3 border-b border-white/8 transition-colors">Quiénes somos</a>
+        <a href="contacto.html"  class="block font-display font-semibold text-xs tracking-widest uppercase text-white/75 hover:text-primary py-3 transition-colors">Contacto</a>
+        <div class="pt-5">
+          <a href="#presupuesto" class="btn-primary w-full text-center block">Solicitar presupuesto</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════
+       HERO — Full screen · 3D layer separation
+  ══════════════════════════════════════════ -->
+  <section id="hero" class="relative h-screen min-h-[640px]"
+           style="overflow:hidden; perspective:1000px;">
+
+    <!-- Stage: recibe el rotateX/rotateY, propaga 3D a los hijos -->
+    <div id="hero-stage" style="
+      position:absolute; inset:0;
+      transform-style:preserve-3d;
+      transform-origin:center center;
+    ">
+
+      <!-- L1 · Imagen de fondo [Z: -40px · factor x0.3 · dirección opuesta al mouse] -->
+      <div id="hl1" style="
+        position:absolute; inset:-6%;
+        transform:translateZ(-40px) scale(1.12);
+        will-change:transform;
+      ">
+        <img src="10.jpg" alt="Estructuras Perullini"
+             style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;" />
+      </div>
+
+      <!-- L2 · Overlays de color [Z: 0px · factor x0.5] -->
+      <div id="hl2" style="
+        position:absolute; inset:0;
+        transform:translateZ(0px);
+        will-change:transform;
+      ">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,#1a2644 20%,rgba(26,38,68,.75) 55%,rgba(26,38,68,.20) 100%);"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(26,38,68,.80),rgba(26,38,68,.20),transparent);"></div>
+      </div>
+
+      <!-- Brillo radial que sigue al mouse [Z: +6px] -->
+      <div id="hero-glow" style="
+        position:absolute; inset:0;
+        transform:translateZ(6px);
+        pointer-events:none;
+      "></div>
+
+      <!-- Contenedor de contenido · preserve-3d para que hijos hereden el 3D -->
+      <div style="
+        position:absolute; inset:0;
+        display:flex; flex-direction:column; justify-content:center;
+        padding-top:calc(84px + 8%); padding-bottom:5%;
+        transform-style:preserve-3d;
+        pointer-events:none;
+      ">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 w-full"
+             style="transform-style:preserve-3d;">
+
+          <!-- L3a · Badge "Ingeniería & Arquitectura Bioambiental" [Z: +20px · factor x0.7] -->
+          <div id="hl3a" style="
+            transform:translateZ(20px);
+            will-change:transform;
+            margin-bottom:1rem;
+            pointer-events:auto;
+          ">
+            <div class="animate-on-scroll">
+              <span class="inline-block font-display text-xs font-semibold tracking-[0.3em] uppercase border px-4 py-1.5"
+                    style="color:#D4AF37;border-color:rgba(212,175,55,0.55);">
+                Ingeniería &amp; Arquitectura Bioambiental
+              </span>
+            </div>
+          </div>
+
+          <!-- L4 · Título principal [Z: +40px · factor x1.0] -->
+          <div id="hl4" style="
+            transform:translateZ(40px);
+            will-change:transform;
+            pointer-events:auto;
+          ">
+            <h1 class="animate-on-scroll delay-150 max-w-3xl mb-5"
+                style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:clamp(2.4rem,5.5vw,5.5rem);line-height:1.08;color:#D4AF37;letter-spacing:-0.01em;">
+              Diseñamos espacios<br>sostenibles que
+              <span style="color:#ffffff;font-weight:300;"> inspiran el futuro</span>
+            </h1>
+          </div>
+
+          <!-- L3b · Párrafo descriptivo [Z: +20px · factor x0.7, misma capa que badge] -->
+          <div id="hl3b" style="
+            transform:translateZ(20px);
+            will-change:transform;
+            pointer-events:auto;
+          ">
+            <p class="animate-on-scroll delay-300 max-w-xl mb-8 leading-relaxed"
+               style="font-family:'Inter',sans-serif;font-weight:300;font-size:clamp(1rem,1.8vw,1.125rem);color:rgba(255,255,255,0.85);">
+              Integramos arquitectura bioambiental, cálculo estructural y planificación urbana con soluciones sostenibles. Transformamos tus ideas en realidades duraderas.
+            </p>
+          </div>
+
+          <!-- L5 · Botones + scroll indicator [Z: +60px · factor x1.2] -->
+          <div id="hl5" style="
+            transform:translateZ(60px);
+            will-change:transform;
+            pointer-events:auto;
+          ">
+            <div class="animate-on-scroll delay-450 flex flex-wrap gap-4">
+              <a href="#servicios"   class="btn-primary">Ver servicios</a>
+              <a href="#presupuesto" class="btn-outline-white">Solicitar presupuesto</a>
+            </div>
+            <div class="animate-on-scroll delay-600 mt-10 sm:mt-12 flex items-center gap-3">
+              <div class="scroll-indicator"></div>
+              <span class="font-display text-xs text-white/40 tracking-[0.3em] uppercase">Conocé más</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       STATS BAR
+  ══════════════════════════════════════════ -->
+  <section class="py-14" style="background: #1a2644;">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-white/10">
+
+        <div class="animate-on-scroll text-center px-6 py-4">
+          <div class="stat-number mb-1">40.800 m²</div>
+          <div class="font-display text-xs tracking-[0.2em] text-white/50 uppercase">Superficie cubierta</div>
+        </div>
+
+        <div class="animate-on-scroll delay-150 text-center px-6 py-4">
+          <div class="stat-number mb-1">15<span class="text-3xl">+</span></div>
+          <div class="font-display text-xs tracking-[0.2em] text-white/50 uppercase">Años de experiencia</div>
+        </div>
+
+        <div class="animate-on-scroll delay-300 text-center px-6 py-4 border-t border-white/10 lg:border-t-0">
+          <div class="stat-number mb-1">50<span class="text-3xl">+</span></div>
+          <div class="font-display text-xs tracking-[0.2em] text-white/50 uppercase">Proyectos completados</div>
+        </div>
+
+        <div class="animate-on-scroll delay-450 text-center px-6 py-4 border-t border-white/10 lg:border-t-0">
+          <div class="stat-number mb-1">3</div>
+          <div class="font-display text-xs tracking-[0.2em] text-white/50 uppercase">Especialidades integradas</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       SERVICIOS
+  ══════════════════════════════════════════ -->
+  <section id="servicios" class="py-24" style="background:#111827;">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+
+      <div class="text-center mb-16 animate-on-scroll">
+        <span class="section-tag">Lo que hacemos</span>
+        <h2 class="section-heading mt-3" style="color:#f5f3ee;">
+          Nuestros <strong class="font-black" style="color:#c9a227;">servicios</strong>
+        </h2>
+        <div class="gold-line mx-auto mt-5"></div>
+      </div>
+
+      <div class="cards3d-grid">
+
+        <!-- 1. Cálculo Estructural — vigas.png -->
+        <div class="card3d-wrap animate-on-scroll delay-100">
+          <div class="card3d" data-card>
+            <div class="c3-bg" style="background-image:url('images/vigas.png')"></div>
+            <div class="c3-overlay" style="background:linear-gradient(150deg,rgba(26,38,68,.82) 0%,rgba(10,14,26,.7) 60%,rgba(201,162,39,.07) 100%)"></div>
+            <div class="c3-glow"></div>
+            <div class="c3-icon">
+              <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+                <rect x="6" y="20" width="32" height="6" rx="1" stroke="#c9a227" stroke-width="1.5" fill="none"/>
+                <rect x="10" y="14" width="4" height="6" rx="1" fill="#c9a227" opacity=".7"/>
+                <rect x="30" y="14" width="4" height="6" rx="1" fill="#c9a227" opacity=".7"/>
+                <line x1="14" y1="26" x2="10" y2="38" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="30" y1="26" x2="34" y2="38" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="22" y1="26" x2="22" y2="38" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="c3-divider"></div>
+            <div class="c3-text">
+              <h3>Cálculo Estructural</h3>
+              <p>Diseño y verificación de vigas, columnas y losas bajo normas CIRSOC e INPRES CIRSOC.</p>
+            </div>
+            <div class="c3-btn"><a href="servicios.html#calculo">Ver más →</a></div>
+            <div class="c3-particle"></div>
+          </div>
+        </div>
+
+        <!-- 2. Arquitectura Bioambiental — fachada.png -->
+        <div class="card3d-wrap animate-on-scroll delay-200">
+          <div class="card3d" data-card>
+            <div class="c3-bg" style="background-image:url('images/fachada.png')"></div>
+            <div class="c3-overlay" style="background:linear-gradient(150deg,rgba(45,106,79,.8) 0%,rgba(10,18,12,.7) 60%,rgba(201,162,39,.07) 100%)"></div>
+            <div class="c3-glow"></div>
+            <div class="c3-icon">
+              <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+                <path d="M22 4C13 4 7 12 7 20c0 7 4 12 9 15l2 1v4h8v-4l2-1c5-3 9-8 9-15 0-8-6-16-15-16z" fill="#2d6a4f" opacity=".85"/>
+                <path d="M22 9c-4 0-9 5-9 11 0 4 2 7 5 9" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="22" y1="26" x2="22" y2="40" stroke="#c9a227" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="c3-divider"></div>
+            <div class="c3-text">
+              <h3>Arquitectura Bioambiental</h3>
+              <p>Diseño bioclimático que optimiza confort y reduce consumo con estrategias pasivas.</p>
+            </div>
+            <div class="c3-btn"><a href="servicios.html#bioambiental">Ver más →</a></div>
+            <div class="c3-particle"></div>
+          </div>
+        </div>
+
+        <!-- 3. Proyectos Urbanos — capabase.png -->
+        <div class="card3d-wrap animate-on-scroll delay-300">
+          <div class="card3d" data-card>
+            <div class="c3-bg" style="background-image:url('images/capabase.png')"></div>
+            <div class="c3-overlay" style="background:linear-gradient(150deg,rgba(26,38,68,.82) 0%,rgba(10,14,26,.7) 60%,rgba(201,162,39,.07) 100%)"></div>
+            <div class="c3-glow"></div>
+            <div class="c3-icon">
+              <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+                <polygon points="22,4 38,20 6,20" stroke="#c9a227" stroke-width="1.5" fill="none"/>
+                <rect x="6" y="20" width="32" height="20" rx="1" stroke="#c9a227" stroke-width="1.5" fill="none"/>
+                <rect x="16" y="28" width="12" height="12" rx="1" fill="#1a2644" stroke="#c9a227" stroke-width="1"/>
+                <path d="M28 10 C28 7 32 6 34 8 C36 6 39 7 38 10 C40 10 40 13 38 13 L28 13 Z" fill="#2d6a4f" opacity=".9"/>
+              </svg>
+            </div>
+            <div class="c3-divider"></div>
+            <div class="c3-text">
+              <h3>Proyectos Urbanos</h3>
+              <p>Planes maestros de espacio público integrando movilidad sostenible y paisajismo.</p>
+            </div>
+            <div class="c3-btn"><a href="servicios.html#urbano">Ver más →</a></div>
+            <div class="c3-particle"></div>
+          </div>
+        </div>
+
+        <!-- 4. Redes de Agua — instalaciones.png -->
+        <div class="card3d-wrap animate-on-scroll delay-100">
+          <div class="card3d" data-card>
+            <div class="c3-bg" style="background-image:url('images/instalaciones.png')"></div>
+            <div class="c3-overlay" style="background:linear-gradient(150deg,rgba(26,38,68,.82) 0%,rgba(10,14,26,.7) 60%,rgba(201,162,39,.07) 100%)"></div>
+            <div class="c3-glow"></div>
+            <div class="c3-icon">
+              <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+                <path d="M8 20 Q16 12 22 20 Q28 28 36 20" stroke="#c9a227" stroke-width="2" stroke-linecap="round" fill="none"/>
+                <path d="M8 28 Q16 20 22 28 Q28 36 36 28" stroke="#2d6a4f" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                <circle cx="22" cy="14" r="5" fill="none" stroke="#c9a227" stroke-width="1.5"/>
+                <circle cx="22" cy="14" r="2" fill="#c9a227"/>
+              </svg>
+            </div>
+            <div class="c3-divider"></div>
+            <div class="c3-text">
+              <h3>Redes de Agua</h3>
+              <p>Redes de agua potable y acueductos con respuestas técnicas eficientes.</p>
+            </div>
+            <div class="c3-btn"><a href="servicios.html#redes">Ver más →</a></div>
+            <div class="c3-particle"></div>
+          </div>
+        </div>
+
+        <!-- 5. Redes Cloacales — capabase.png -->
+        <div class="card3d-wrap animate-on-scroll delay-200">
+          <div class="card3d" data-card>
+            <div class="c3-bg" style="background-image:url('images/capabase.png')"></div>
+            <div class="c3-overlay" style="background:linear-gradient(150deg,rgba(45,106,79,.75) 0%,rgba(10,18,12,.72) 60%,rgba(201,162,39,.07) 100%)"></div>
+            <div class="c3-glow"></div>
+            <div class="c3-icon">
+              <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+                <path d="M10 16 C10 10 16 8 22 10 C28 8 34 10 34 16 L34 30 C34 34 30 38 22 38 C14 38 10 34 10 30 Z" stroke="#c9a227" stroke-width="1.5" fill="none"/>
+                <line x1="22" y1="4" x2="22" y2="10" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="16" y1="22" x2="28" y2="22" stroke="#2d6a4f" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="22" y1="16" x2="22" y2="28" stroke="#2d6a4f" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="c3-divider"></div>
+            <div class="c3-text">
+              <h3>Redes Cloacales</h3>
+              <p>Redes de saneamiento con gestión eficiente de efluentes y protección ambiental.</p>
+            </div>
+            <div class="c3-btn"><a href="servicios.html#cloacas">Ver más →</a></div>
+            <div class="c3-particle"></div>
+          </div>
+        </div>
+
+        <!-- 6. Plantas Potabilizadoras — instalaciones.png -->
+        <div class="card3d-wrap animate-on-scroll delay-300">
+          <div class="card3d" data-card>
+            <div class="c3-bg" style="background-image:url('images/instalaciones.png')"></div>
+            <div class="c3-overlay" style="background:linear-gradient(150deg,rgba(26,38,68,.82) 0%,rgba(10,14,26,.7) 60%,rgba(201,162,39,.07) 100%)"></div>
+            <div class="c3-glow"></div>
+            <div class="c3-icon">
+              <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+                <circle cx="18" cy="20" r="11" stroke="#c9a227" stroke-width="1.5" fill="none"/>
+                <circle cx="18" cy="20" r="4" fill="#2d6a4f" opacity=".7"/>
+                <line x1="26" y1="28" x2="38" y2="40" stroke="#c9a227" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="18" y1="9" x2="18" y2="6" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="18" y1="32" x2="18" y2="35" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="7" y1="20" x2="4" y2="20" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="29" y1="20" x2="32" y2="20" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="c3-divider"></div>
+            <div class="c3-text">
+              <h3>Plantas Potabilizadoras</h3>
+              <p>Tratamiento y provisión de agua segura con soluciones integrales de depuración.</p>
+            </div>
+            <div class="c3-btn"><a href="servicios.html#plantas">Ver más →</a></div>
+            <div class="c3-particle"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       PROYECTOS DESTACADOS
+  ══════════════════════════════════════════ -->
+  <section id="proyectos" class="py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-14 gap-6">
+        <div class="animate-on-scroll">
+          <span class="section-tag">Portfolio</span>
+          <h2 class="section-heading mt-2">
+            Proyectos que<br><strong class="font-black">hablan por sí solos</strong>
+          </h2>
+        </div>
+        <div class="animate-on-scroll delay-200">
+          <a href="proyectos.html" class="btn-outline-dark">Ver todos</a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-gray-100">
+
+        <!-- ZORBA -->
+        <div class="project-card group animate-on-scroll bg-brand-dark" style="height:420px;">
+          <div class="card-image absolute inset-0">
+            <img src="zorba.png" alt="ZORBA" class="w-full h-full object-cover opacity-60 group-hover:opacity-40 transition-opacity duration-500" />
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/20 to-transparent"></div>
+          <div class="absolute top-5 left-5 z-10">
+            <span class="badge-status-done">Entregado</span>
+          </div>
+          <div class="absolute bottom-0 left-0 right-0 p-7 z-10 translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
+            <h3 class="font-display font-bold text-white text-xl mb-1 tracking-wide">ZORBA</h3>
+            <p class="font-sans text-white/55 text-xs mb-3">Espacio comercial · H° armado y acero</p>
+            <p class="font-sans text-white/65 text-sm leading-relaxed mb-4 opacity-0 group-hover:opacity-100 transition-opacity duration-400 delay-100">
+              Edificio comercial en esquina, planta baja y primer piso, con grandes fachadas vidriadas y estructura de hormigón armado y acero.
+            </p>
+            <a href="proyectos.html#zorba" class="inline-flex items-center gap-2 font-display font-semibold text-xs text-primary tracking-widest uppercase">
+              Ver proyecto <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- NIDO -->
+        <div class="project-card group animate-on-scroll delay-150 bg-brand-dark" style="height:420px;">
+          <div class="card-image absolute inset-0">
+            <img src="edificio2.png" alt="Nido" class="w-full h-full object-cover opacity-60 group-hover:opacity-40 transition-opacity duration-500" />
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/20 to-transparent"></div>
+          <div class="absolute top-5 left-5 z-10">
+            <span class="badge-status-done">Entregado</span>
+          </div>
+          <div class="absolute bottom-0 left-0 right-0 p-7 z-10 translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
+            <h3 class="font-display font-bold text-white text-xl mb-1 tracking-wide">Locales comerciales y departamentos</h3>
+            <p class="font-sans text-white/55 text-xs mb-3">Centros comerciales · Acero y H° armado</p>
+            <p class="font-sans text-white/65 text-sm leading-relaxed mb-4 opacity-0 group-hover:opacity-100 transition-opacity duration-400 delay-100">
+              Centros comerciales y departamentos con estructura mixta de acero y hormigón armado, grandes luces, rampas accesibles y fundaciones especiales.
+            </p>
+            <a href="proyectos.html#nido" class="inline-flex items-center gap-2 font-display font-semibold text-xs text-primary tracking-widest uppercase">
+              Ver proyecto <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Purmamarca -->
+        <div class="project-card group animate-on-scroll delay-300 bg-brand-dark" style="height:420px;">
+          <div class="card-image absolute inset-0">
+            <img src="puna1.png" alt="Purmamarca" class="w-full h-full object-cover opacity-60 group-hover:opacity-40 transition-opacity duration-500" />
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/20 to-transparent"></div>
+          <div class="absolute top-5 left-5 z-10 flex gap-2">
+            <span class="badge-status-done">Entregado</span>
+            <span class="badge-status-eco">Bioambiental</span>
+          </div>
+          <div class="absolute bottom-0 left-0 right-0 p-7 z-10 translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
+            <h3 class="font-display font-bold text-white text-xl mb-1 tracking-wide">Complejo Purmamarca</h3>
+            <p class="font-sans text-white/55 text-xs mb-3">Comercial · Mampostería y H° armado</p>
+            <p class="font-sans text-white/65 text-sm leading-relaxed mb-4 opacity-0 group-hover:opacity-100 transition-opacity duration-400 delay-100">
+              Estructura de mampostería reforzada y vigas de hormigón adaptada al terreno montañoso, con consideraciones sísmicas y térmicas.
+            </p>
+            <a href="proyectos.html#purmamarca" class="inline-flex items-center gap-2 font-display font-semibold text-xs text-primary tracking-widest uppercase">
+              Ver proyecto <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Row 2 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-px bg-gray-100 mt-px">
+
+        <div class="project-card group animate-on-scroll bg-brand-dark" style="height:320px;">
+          <div class="card-image absolute inset-0">
+            <img src="galpon1.png" alt="GNC" class="w-full h-full object-cover opacity-60 group-hover:opacity-40 transition-opacity duration-500" />
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-brand-dark/95 to-transparent"></div>
+          <div class="absolute top-5 left-5 z-10"><span class="badge-status-done">Entregado</span></div>
+          <div class="absolute bottom-0 left-0 right-0 p-6 z-10">
+            <h3 class="font-display font-bold text-white text-lg tracking-wide">Deposito</h3>
+            <p class="font-sans text-white/55 text-xs mt-1">Deposito en San Pedro de Jujuy · H° armado</p>
+          </div>
+        </div>
+
+        <div class="project-card group animate-on-scroll delay-150 bg-brand-dark" style="height:320px;">
+          <div class="card-image absolute inset-0">
+            <img src="casa1.png" alt="Quincho Labarta" class="w-full h-full object-cover opacity-60 group-hover:opacity-40 transition-opacity duration-500" />
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-brand-dark/95 to-transparent"></div>
+          <div class="absolute top-5 left-5 z-10"><span class="badge-status-done">Entregado</span></div>
+          <div class="absolute bottom-0 left-0 right-0 p-6 z-10">
+            <h3 class="font-display font-bold text-white text-lg tracking-wide">Quincho Loteo Labarta</h3>
+            <p class="font-sans text-white/55 text-xs mt-1">Residencial · Madera y acero</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       QUIÉNES SOMOS — Split
+  ══════════════════════════════════════════ -->
+  <section id="nosotros-preview" class="py-28 overflow-hidden" style="background:#f5f3ee;">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-28 items-center">
+
+        <div class="animate-on-scroll from-left order-2 lg:order-1">
+          <span class="section-tag">Quiénes somos</span>
+          <h2 class="section-heading mt-3 mb-2">Somos</h2>
+          <h2 class="font-display font-black text-primary mb-6" style="font-size: clamp(2rem, 4vw, 3.2rem); line-height:1.1;">API Ingeniería</h2>
+          <div class="gold-line mb-6"></div>
+          <p class="font-sans text-gray-600 text-base lg:text-lg leading-relaxed mb-5">
+            En el Estudio API (Alfredo Perullini Ingeniería), integramos arquitectura bioambiental, cálculo estructural de vanguardia y planificación urbana con soluciones sostenibles.
+          </p>
+          <p class="font-sans text-gray-600 text-base leading-relaxed mb-10">
+            También desarrollamos proyectos de redes y acueductos, redes cloacales, plantas potabilizadoras y depuradoras, brindando respuestas técnicas eficientes y respetuosas con el entorno.
+          </p>
+
+          <div class="space-y-4 mb-10">
+            <div class="flex items-start gap-3">
+              <div class="w-0.5 h-full min-h-[20px] bg-primary flex-shrink-0 mt-1"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Experiencia consolidada en diseño y cálculo estructural bajo normativas CIRSOC e INPRES.</p>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-0.5 h-full min-h-[20px] bg-primary flex-shrink-0 mt-1"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Compromiso ambiental a través de proyectos sostenibles y eficientes.</p>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-0.5 h-full min-h-[20px] bg-primary flex-shrink-0 mt-1"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Soluciones innovadoras en ingeniería y arquitectura bioambiental.</p>
+            </div>
+          </div>
+
+          <a href="nosotros.html" class="btn-primary">Conocer el estudio</a>
+        </div>
+
+        <div class="animate-on-scroll from-right order-1 lg:order-2 relative">
+          <img src="render2.webp" alt="API Ingeniería" class="w-full object-cover" style="height:540px;" />
+          <div class="absolute -bottom-5 -left-5 w-24 h-24 border-2 border-primary pointer-events-none hidden lg:block"></div>
+          <!-- Badge -->
+          <div class="absolute bottom-8 -right-0 lg:-right-5 text-white p-5 text-center min-w-[120px]" style="background:#1a2644;">
+            <div class="font-display font-black text-4xl text-primary leading-none">15<span class="text-xl">+</span></div>
+            <div class="font-display text-xs font-semibold tracking-widest uppercase mt-1 leading-snug">Años de<br>trayectoria</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       ESPECIALIDAD — Cálculo estructural
+  ══════════════════════════════════════════ -->
+  <section class="py-24" style="background:#1a2644;">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+
+      <div class="text-center mb-16 animate-on-scroll">
+        <span class="section-tag-light">Especialidad</span>
+        <h2 class="section-heading-light mt-3">
+          Cálculo y Diseño <strong class="font-black text-primary">Estructural</strong>
+        </h2>
+        <div class="gold-line mx-auto mt-5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-white/5">
+
+        <div class="feature-card animate-on-scroll delay-100">
+          <div class="feature-icon">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          </div>
+          <h3 class="font-display font-bold text-sm text-white mb-2 tracking-wide">Análisis estático y dinámico</h3>
+          <p class="font-sans text-white/50 text-sm leading-relaxed">Conforme a normas antisísmicas para garantizar la estabilidad en cualquier solicitación.</p>
+        </div>
+
+        <div class="feature-card animate-on-scroll delay-200">
+          <div class="feature-icon">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          </div>
+          <h3 class="font-display font-bold text-sm text-white mb-2 tracking-wide">Modelado 3D de cargas</h3>
+          <p class="font-sans text-white/50 text-sm leading-relaxed">Análisis de esfuerzos en hormigón, acero y madera para optimizar cada elemento.</p>
+        </div>
+
+        <div class="feature-card animate-on-scroll delay-300">
+          <div class="feature-icon">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          </div>
+          <h3 class="font-display font-bold text-sm text-white mb-2 tracking-wide">Normas CIRSOC e INPRES</h3>
+          <p class="font-sans text-white/50 text-sm leading-relaxed">Cumplimiento estricto de la normativa vigente en diseño sismorresistente.</p>
+        </div>
+
+        <div class="feature-card animate-on-scroll delay-100">
+          <div class="feature-icon">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+          </div>
+          <h3 class="font-display font-bold text-sm text-white mb-2 tracking-wide">Optimización de materiales</h3>
+          <p class="font-sans text-white/50 text-sm leading-relaxed">Reducción de costos sin comprometer la seguridad ni la durabilidad.</p>
+        </div>
+
+        <div class="feature-card animate-on-scroll delay-200">
+          <div class="feature-icon">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          </div>
+          <h3 class="font-display font-bold text-sm text-white mb-2 tracking-wide">H°A, acero y madera</h3>
+          <p class="font-sans text-white/50 text-sm leading-relaxed">Proyectos en diferentes tipologías estructurales según las necesidades del cliente.</p>
+        </div>
+
+        <div class="feature-card animate-on-scroll delay-300">
+          <div class="feature-icon">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          </div>
+          <h3 class="font-display font-bold text-sm text-white mb-2 tracking-wide">Verificación de deformaciones</h3>
+          <p class="font-sans text-white/50 text-sm leading-relaxed">Control de desplazamientos para garantizar estabilidad y confort estructural.</p>
+        </div>
+
+      </div>
+
+      <div class="text-center mt-12 animate-on-scroll">
+        <a href="proyectos.html" class="btn-gold-outline">Ver más proyectos</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       QUOTE / FRASE CENTRAL
+  ══════════════════════════════════════════ -->
+  <section class="relative py-40 overflow-hidden">
+    <div class="absolute inset-0 z-0">
+      <img src="puna2.png" alt="" class="w-full h-full object-cover scale-110" />
+      <div class="absolute inset-0" style="background:rgba(26,38,68,0.88);"></div>
+    </div>
+    <div class="relative z-10 max-w-3xl mx-auto px-6 lg:px-10 text-center">
+      <div class="animate-on-scroll">
+        <div class="gold-line mx-auto mb-8"></div>
+        <p class="font-display font-light text-white text-2xl sm:text-3xl lg:text-4xl leading-relaxed mb-3">
+          "Transformamos tus ideas en
+        </p>
+        <p class="font-display font-black text-primary text-2xl sm:text-3xl lg:text-4xl mb-10">
+          realidades duraderas, responsables<br>y comprometidas con el futuro"
+        </p>
+        <a href="#presupuesto" class="btn-primary">Solicitar presupuesto</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       PRESUPUESTO / CTA FORM
+  ══════════════════════════════════════════ -->
+  <section id="presupuesto" class="py-24" style="background:#f5f3ee;">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-14 items-start">
+
+        <!-- CTA text -->
+        <div class="animate-on-scroll from-left">
+          <span class="section-tag">Contacto rápido</span>
+          <h2 class="section-heading mt-3 mb-6">
+            Contanos tu<br><strong class="font-black text-brand-dark">proyecto</strong>
+          </h2>
+          <div class="gold-line mb-6"></div>
+          <p class="font-sans text-gray-600 text-base leading-relaxed mb-8">
+            Te respondemos a la brevedad con una propuesta técnica personalizada. Sin compromiso.
+          </p>
+
+          <div class="space-y-5">
+            <div class="flex items-center gap-4">
+              <div class="w-10 h-10 border border-primary flex items-center justify-center text-primary flex-shrink-0">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              </div>
+              <div>
+                <div class="font-display font-bold text-xs tracking-widest uppercase text-brand-mid mb-0.5">WhatsApp</div>
+                <a href="https://wa.me/543885853397" target="_blank" rel="noopener" class="font-sans text-brand-dark text-base font-medium hover:text-primary transition-colors">+54 388 585-3397</a>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <div class="w-10 h-10 border border-primary flex items-center justify-center text-primary flex-shrink-0">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+              </div>
+              <div>
+                <div class="font-display font-bold text-xs tracking-widest uppercase text-brand-mid mb-0.5">YouTube</div>
+                <a href="https://www.youtube.com/@AlfredoPerulliniIngenieria-API" target="_blank" rel="noopener" class="font-sans text-brand-dark text-sm font-medium hover:text-primary transition-colors">@AlfredoPerulliniIngenieria-API</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form -->
+        <div class="animate-on-scroll delay-200 bg-white p-8 sm:p-10 border border-gray-100">
+          <h3 class="font-display font-black text-brand-dark text-base tracking-widest uppercase mb-8">Solicitar presupuesto</h3>
+          <form class="space-y-5" action="#" method="POST">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <input type="text"  name="nombre"   placeholder="Nombre completo" required class="form-input" />
+              <input type="tel"   name="telefono" placeholder="Teléfono / WhatsApp" class="form-input" />
+            </div>
+            <input type="email" name="email" placeholder="Correo electrónico" required class="form-input" />
+            <select name="servicio" class="form-input">
+              <option value="" disabled selected>¿Qué servicio necesitás?</option>
+              <option>Cálculo Estructural</option>
+              <option>Arquitectura Bioambiental</option>
+              <option>Proyectos Urbanos</option>
+              <option>Redes de Agua / Acueductos</option>
+              <option>Redes Cloacales</option>
+              <option>Plantas Potabilizadoras / Depuradoras</option>
+              <option>Otro / No sé aún</option>
+            </select>
+            <textarea name="mensaje" rows="3" placeholder="Descripción breve del proyecto..." class="form-input resize-none"></textarea>
+            <button type="submit" class="btn-primary w-full justify-center">Enviar consulta</button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════ -->
+  <footer class="pt-20 pb-8" style="background:#1a2644;">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-10 pb-16 border-b border-white/8">
+
+        <div class="col-span-2 lg:col-span-1">
+          <img src="logo horizontal.png" alt="API Ingeniería" class="h-14 w-auto mb-5" />
+          <p class="font-sans text-white/40 text-sm leading-relaxed max-w-xs">Diseñamos espacios sostenibles que inspiran el futuro.</p>
+          <div class="flex gap-3 mt-6">
+            <a href="https://wa.me/543885853397" target="_blank" rel="noopener" aria-label="WhatsApp" class="w-8 h-8 border border-white/15 flex items-center justify-center text-white/40 hover:text-primary hover:border-primary transition-colors">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            </a>
+            <a href="https://www.youtube.com/@AlfredoPerulliniIngenieria-API" target="_blank" rel="noopener" aria-label="YouTube" class="w-8 h-8 border border-white/15 flex items-center justify-center text-white/40 hover:text-primary hover:border-primary transition-colors">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-display font-semibold text-xs tracking-[0.2em] text-white/30 uppercase mb-6">Navegación</h4>
+          <ul class="space-y-3">
+            <li><a href="index.html"     class="footer-link">Inicio</a></li>
+            <li><a href="servicios.html" class="footer-link">Servicios</a></li>
+            <li><a href="proyectos.html" class="footer-link">Proyectos</a></li>
+            <li><a href="nosotros.html"  class="footer-link">Quiénes somos</a></li>
+            <li><a href="contacto.html"  class="footer-link">Contacto</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-display font-semibold text-xs tracking-[0.2em] text-white/30 uppercase mb-6">Servicios</h4>
+          <ul class="space-y-3">
+            <li><a href="servicios.html#calculo"       class="footer-link">Cálculo Estructural</a></li>
+            <li><a href="servicios.html#bioambiental"  class="footer-link">Arq. Bioambiental</a></li>
+            <li><a href="servicios.html#urbano"        class="footer-link">Proyectos Urbanos</a></li>
+            <li><a href="servicios.html#redes"         class="footer-link">Redes de Agua</a></li>
+            <li><a href="servicios.html#plantas"       class="footer-link">Plantas Potabilizadoras</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-display font-semibold text-xs tracking-[0.2em] text-white/30 uppercase mb-6">Contacto</h4>
+          <ul class="space-y-4 text-sm">
+            <li class="flex gap-3 items-center">
+              <svg class="w-4 h-4 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              <a href="https://wa.me/543885853397" target="_blank" rel="noopener" class="footer-link">+54 388 585-3397</a>
+            </li>
+            <li class="flex gap-3 items-center">
+              <svg class="w-4 h-4 text-primary flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+              <a href="https://www.ingenieriaperullini.com" target="_blank" rel="noopener" class="footer-link">ingenieriaperullini.com</a>
+            </li>
+            <li class="flex gap-3 items-start">
+              <svg class="w-4 h-4 text-primary flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span class="text-white/40 leading-relaxed">San Salvador de Jujuy<br>Jujuy, Argentina</span>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row justify-between items-center gap-3">
+        <p class="font-sans text-white/20 text-xs tracking-wide">© 2024 Estudio de Ingeniería Perullini. Todos los derechos reservados.</p>
+        <p class="font-sans text-white/20 text-xs">A.P.I — Alfredo Perullini Ingeniería</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* Navbar scroll */
+    const navbar = document.getElementById('navbar');
+    function updateNavbar() {
+      if (window.scrollY > 60) {
+        navbar.classList.add('navbar-scrolled');
+        navbar.style.paddingTop = '12px';
+        navbar.style.paddingBottom = '12px';
+      } else {
+        navbar.classList.remove('navbar-scrolled');
+        navbar.style.paddingTop = '';
+        navbar.style.paddingBottom = '';
+      }
+    }
+    window.addEventListener('scroll', updateNavbar, { passive: true });
+    updateNavbar();
+
+    /* Mobile menu */
+    const btn = document.getElementById('mobile-menu-btn');
+    const menu = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('icon-open');
+    const iconClose = document.getElementById('icon-close');
+    let menuOpen = false;
+    btn.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      menu.classList.toggle('open', menuOpen);
+      iconOpen.classList.toggle('hidden', menuOpen);
+      iconClose.classList.toggle('hidden', !menuOpen);
+    });
+    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      menuOpen = false; menu.classList.remove('open');
+      iconOpen.classList.remove('hidden'); iconClose.classList.add('hidden');
+    }));
+
+    /* Scroll reveal */
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('animated'); obs.unobserve(e.target); } });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.animate-on-scroll').forEach(el => obs.observe(el));
+    requestAnimationFrame(() => {
+      document.querySelectorAll('#hero .animate-on-scroll').forEach(el => { el.classList.add('animated'); obs.unobserve(el); });
+    });
+
+    /* ── Hero 3D layer separation ───────────── */
+    (function () {
+      const hero  = document.getElementById('hero');
+      const stage = document.getElementById('hero-stage');
+      const glow  = document.getElementById('hero-glow');
+
+      const LAYERS = [
+        { id: 'hl1',  z: -40, factor: 0.3, opposite: true,  base: 'scale(1.12)' },
+        { id: 'hl2',  z:   0, factor: 0.5, opposite: false, base: '' },
+        { id: 'hl3a', z:  20, factor: 0.7, opposite: false, base: '' },
+        { id: 'hl4',  z:  40, factor: 1.0, opposite: false, base: '' },
+        { id: 'hl3b', z:  20, factor: 0.7, opposite: false, base: '' },
+        { id: 'hl5',  z:  60, factor: 1.2, opposite: false, base: '' },
+      ];
+      LAYERS.forEach(l => { l.el = document.getElementById(l.id); });
+
+      const MAX_TX = 12, MAX_TY = 18, MAX_PX = 22, MAX_PY = 14, LERP = 0.08;
+      let cur = { tx:0, ty:0, nx:0, ny:0 };
+      let tgt = { tx:0, ty:0, nx:0, ny:0 };
+      let raf = null, active = false;
+
+      function tick() {
+        cur.tx += (tgt.tx - cur.tx) * LERP;
+        cur.ty += (tgt.ty - cur.ty) * LERP;
+        cur.nx += (tgt.nx - cur.nx) * LERP;
+        cur.ny += (tgt.ny - cur.ny) * LERP;
+
+        stage.style.transform = 'rotateX(' + cur.tx.toFixed(4) + 'deg) rotateY(' + cur.ty.toFixed(4) + 'deg)';
+
+        LAYERS.forEach(function(l) {
+          var sign = l.opposite ? -1 : 1;
+          var px = (cur.nx * l.factor * MAX_PX * sign).toFixed(3);
+          var py = (cur.ny * l.factor * MAX_PY * sign).toFixed(3);
+          l.el.style.transform = 'translateZ(' + l.z + 'px) translate(' + px + 'px,' + py + 'px)' + (l.base ? ' ' + l.base : '');
+        });
+
+        var gx = (cur.nx * 0.5 + 0.5) * 100;
+        var gy = (cur.ny * 0.5 + 0.5) * 100;
+        glow.style.background = 'radial-gradient(circle at ' + gx.toFixed(1) + '% ' + gy.toFixed(1) + '%, rgba(255,255,255,' + (active ? 0.13 : 0) + ') 0%, transparent 42%)';
+
+        var still = !active
+          && Math.abs(cur.tx) < 0.01 && Math.abs(cur.ty) < 0.01
+          && Math.abs(cur.nx) < 0.001 && Math.abs(cur.ny) < 0.001;
+        raf = still ? null : requestAnimationFrame(tick);
+      }
+
+      function startRaf() { if (!raf) raf = requestAnimationFrame(tick); }
+
+      hero.addEventListener('mouseenter', function() { active = true; startRaf(); });
+
+      hero.addEventListener('mousemove', function(e) {
+        var r = hero.getBoundingClientRect();
+        var nx = ((e.clientX - r.left)  / r.width  - 0.5) * 2;
+        var ny = ((e.clientY - r.top)   / r.height - 0.5) * 2;
+        tgt.tx = -ny * MAX_TX;
+        tgt.ty =  nx * MAX_TY;
+        tgt.nx = nx;
+        tgt.ny = ny;
+        startRaf();
+      });
+
+      hero.addEventListener('mouseleave', function() {
+        active = false;
+        tgt.tx = 0; tgt.ty = 0; tgt.nx = 0; tgt.ny = 0;
+        startRaf();
+      });
+    })();
+
+    /* ── 3D Card effect ──────────────────────── */
+    (function () {
+      document.querySelectorAll('[data-card]').forEach(card => {
+        const bg      = card.querySelector('.c3-bg');
+        const glow    = card.querySelector('.c3-glow');
+        const icon    = card.querySelector('.c3-icon');
+        const text    = card.querySelector('.c3-text');
+        const btn     = card.querySelector('.c3-btn');
+        const particle = card.querySelector('.c3-particle');
+
+        let raf = null;
+        let active = false;
+        const cur  = { rx: 0, ry: 0, mx: 0.5, my: 0.5 };
+        const tgt  = { rx: 0, ry: 0, mx: 0.5, my: 0.5 };
+
+        function tick() {
+          const ease = active ? 0.12 : 0.065;
+          cur.rx += (tgt.rx - cur.rx) * ease;
+          cur.ry += (tgt.ry - cur.ry) * ease;
+          cur.mx += (tgt.mx - cur.mx) * ease;
+          cur.my += (tgt.my - cur.my) * ease;
+
+          card.style.transform = `rotateX(${cur.rx}deg) rotateY(${cur.ry}deg)`;
+
+          const tz = active ? -20 : -20;
+          bg.style.transform   = `translateZ(${tz}px) scale(${active ? 1.04 : 1})`;
+          icon.style.transform  = `translateZ(20px)`;
+          text.style.transform  = `translateZ(40px)`;
+          btn.style.transform   = `translateZ(60px)`;
+
+          const gx = cur.mx * 100, gy = cur.my * 100;
+          glow.style.background = `radial-gradient(circle at ${gx}% ${gy}%, rgba(201,162,39,${active ? .16 : 0}) 0%, transparent 55%)`;
+
+          if (particle) {
+            particle.style.left = `calc(${gx}% - 3.5px)`;
+            particle.style.top  = `calc(${gy}% - 3.5px)`;
+          }
+
+          const still = !active
+            && Math.abs(cur.rx) < 0.02 && Math.abs(cur.ry) < 0.02
+            && Math.abs(cur.mx - 0.5) < 0.002 && Math.abs(cur.my - 0.5) < 0.002;
+
+          if (still) { raf = null; }
+          else        { raf = requestAnimationFrame(tick); }
+        }
+
+        function startRaf() { if (!raf) raf = requestAnimationFrame(tick); }
+
+        card.addEventListener('mouseenter', () => {
+          active = true;
+          card.style.transition = 'box-shadow .2s, border-color .2s';
+          startRaf();
+        });
+
+        card.addEventListener('mousemove', e => {
+          const r = card.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width;
+          const y = (e.clientY - r.top)  / r.height;
+          tgt.ry =  (x - 0.5) * 22;
+          tgt.rx = -(y - 0.5) * 16;
+          tgt.mx = x; tgt.my = y;
+          startRaf();
+        });
+
+        card.addEventListener('mouseleave', () => {
+          active = false;
+          tgt.rx = 0; tgt.ry = 0;
+          card.style.transition = 'box-shadow .3s, border-color .3s, transform .55s cubic-bezier(.23,1,.32,1)';
+          startRaf();
+        });
+      });
+    })();
+
+
+    /* Smooth scroll */
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', function(e) {
+        const t = document.querySelector(this.getAttribute('href'));
+        if (t) {
+          e.preventDefault();
+          const offset = document.getElementById('navbar').offsetHeight;
+          window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
+        }
+      });
+    });
+    document.querySelectorAll('.sn').forEach(el=>{
+      new IntersectionObserver(([e])=>{
+        if(!e.isIntersecting)return;
+        const p=el.textContent.startsWith('+')?'+':'';
+        const t=parseInt(el.textContent);
+        let c=0,s=Math.ceil(t/50);
+        const i=setInterval(()=>{c=Math.min(c+s,t);el.textContent=p+c;if(c>=t)clearInterval(i);},30);
+      },{threshold:.5}).observe(el);
+    });
+  </script>
+</body>
+</html>

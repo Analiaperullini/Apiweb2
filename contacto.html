@@ -26,18 +26,32 @@
 <body class="font-sans bg-white text-brand-dark antialiased">
 
   <!-- NAV -->
-  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 py-5 transition-all duration-300 navbar-scrolled">
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 py-5 transition-all duration-300">
     <div class="max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between">
-      <a href="index.html"><img src="logo horizontal.png" alt="API Ingeniería" class="h-11 w-auto" /></a>
+      <a href="index.html"><img src="logo-horizontal.png" alt="API Ingeniería" class="h-11 w-auto" /></a>
       <div class="hidden lg:flex items-center gap-7">
-        <a href="index.html"     class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white/70 hover:text-primary transition-colors">Inicio</a>
-        <a href="servicios.html" class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white/70 hover:text-primary transition-colors">Servicios</a>
-        <a href="proyectos.html" class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white/70 hover:text-primary transition-colors">Proyectos</a>
-        <a href="nosotros.html"  class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white/70 hover:text-primary transition-colors">Quiénes somos</a>
+        <a href="index.html"     class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white hover:text-primary transition-colors">Inicio</a>
+        <a href="servicios.html" class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white hover:text-primary transition-colors">Servicios</a>
+        <div class="dropdown">
+          <button class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white hover:text-primary transition-colors flex items-center gap-1.5">
+            Especialidad
+            <svg class="w-3 h-3 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="proyectos.html#calculo">Cálculo Estructural</a>
+            <a href="proyectos.html#bioambiental">Arquitectura Bioambiental</a>
+            <a href="proyectos.html#urbano">Proyectos Urbanos</a>
+            <a href="proyectos.html#redes">Redes e Infraestructura</a>
+          </div>
+        </div>
+        <a href="proyectos.html" class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white hover:text-primary transition-colors">Proyectos</a>
+        <a href="nosotros.html"  class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white hover:text-primary transition-colors">Quiénes somos</a>
         <a href="contacto.html"  class="nav-link active font-display font-semibold text-xs tracking-widest uppercase text-primary">Contacto</a>
         <a href="#form" class="btn-primary text-xs">Solicitar presupuesto</a>
       </div>
-      <button id="mobile-menu-btn" class="lg:hidden text-white p-1" aria-label="Menú">
+      <button id="mobile-menu-btn" class="lg:hidden text-white z-10 p-1" aria-label="Abrir menú">
         <svg id="icon-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
         <svg id="icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
@@ -199,7 +213,7 @@
           <div class="relative overflow-hidden mb-8" style="height:240px; background:#1a2644;">
             <img src="edificio1.png" alt="API Ingeniería" class="w-full h-full object-cover opacity-20" />
             <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-8">
-              <img src="logo horizontal.png" alt="API" class="h-14 w-auto mb-4" />
+              <img src="logo-horizontal.png" alt="API" class="h-14 w-auto mb-4" />
               <p class="font-display font-light text-white text-sm leading-relaxed">
                 "Diseñamos espacios sostenibles<br>que inspiran el futuro"
               </p>
@@ -255,7 +269,7 @@
     <div class="max-w-7xl mx-auto px-6 lg:px-10">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/8">
         <div class="col-span-2 lg:col-span-1">
-          <img src="logo horizontal.png" alt="API Ingeniería" class="h-12 w-auto mb-4" />
+          <img src="logo-horizontal.png" alt="API Ingeniería" class="h-12 w-auto mb-4" />
           <p class="font-sans text-white/40 text-sm leading-relaxed max-w-xs">Diseñamos espacios sostenibles que inspiran el futuro.</p>
         </div>
         <div>
@@ -299,6 +313,23 @@
   </footer>
 
   <script>
+    /* Navbar scroll */
+    const navbar = document.getElementById('navbar');
+    function updateNavbar() {
+      if (window.scrollY > 60) {
+        navbar.classList.add('navbar-scrolled');
+        navbar.style.paddingTop = '12px';
+        navbar.style.paddingBottom = '12px';
+      } else {
+        navbar.classList.remove('navbar-scrolled');
+        navbar.style.paddingTop = '';
+        navbar.style.paddingBottom = '';
+      }
+    }
+    window.addEventListener('scroll', updateNavbar, { passive: true });
+    updateNavbar();
+
+    /* Mobile menu */
     const btn = document.getElementById('mobile-menu-btn');
     const menu = document.getElementById('mobile-menu');
     const iconOpen = document.getElementById('icon-open');

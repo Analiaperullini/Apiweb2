@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arquitectura Bioambiental | API Ingeniería</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: #0d160d; font-family: 'DM Sans', system-ui, sans-serif; }
+    ::selection { background: rgba(201,168,76,0.3); color: #f5f0e8; }
+
+    /* Layout */
+    .page-wrap {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 20% 10%, rgba(74,124,89,0.12) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(201,168,76,0.06) 0%, transparent 50%),
+        #0d160d;
+      position: relative; overflow: hidden;
+    }
+
+    /* Grain */
+    .grain {
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      background-repeat: repeat; background-size: 128px;
+      pointer-events: none; z-index: 0; opacity: 0.6;
+    }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(16px);
+      background: rgba(13,22,13,0.82);
+      border-bottom: 1px solid rgba(201,168,76,0.12);
+      padding: 0 40px; height: 68px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo-wrap { display: flex; align-items: center; gap: 14px; }
+    .logo-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 20px; font-weight: 600; color: #f5f0e8; letter-spacing: 0.04em; line-height: 1;
+    }
+    .logo-sub {
+      font-size: 9.5px; font-weight: 400; color: rgba(201,168,76,0.75);
+      letter-spacing: 0.2em; text-transform: uppercase; line-height: 1; margin-top: 3px;
+    }
+    nav a {
+      font-size: 13px; font-weight: 400; color: rgba(245,240,232,0.55);
+      text-decoration: none; letter-spacing: 0.04em; transition: color 0.2s;
+    }
+    nav a:hover { color: #c9a84c; }
+    nav { display: flex; gap: 32px; align-items: center; }
+
+    /* Hero text */
+    .hero {
+      text-align: center; padding: 100px 24px 80px;
+      max-width: 760px; margin: 0 auto;
+      opacity: 0; transform: translateY(32px);
+      transition: opacity 1s ease, transform 1s ease;
+      position: relative; z-index: 1;
+    }
+    .hero.visible { opacity: 1; transform: translateY(0); }
+    .hero-label {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.3em;
+      text-transform: uppercase; color: #c9a84c; margin-bottom: 24px;
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(38px, 6vw, 68px); font-weight: 300; color: #f5f0e8;
+      margin-bottom: 24px; line-height: 1.1; letter-spacing: -0.01em;
+    }
+    .hero-title em { font-style: italic; color: #c9a84c; }
+    .hero-desc {
+      font-size: 16px; font-weight: 400; color: rgba(245,240,232,0.6);
+      max-width: 520px; margin: 0 auto; line-height: 1.75;
+    }
+
+    /* Divider */
+    .gold-rule {
+      width: 1px; height: 60px;
+      background: linear-gradient(to bottom, transparent, #c9a84c, transparent);
+      margin: 0 auto 64px;
+    }
+
+    /* Section label */
+    .section-label {
+      text-align: center; margin-bottom: 48px;
+      font-size: 10px; font-weight: 600; letter-spacing: 0.35em;
+      text-transform: uppercase; color: rgba(201,168,76,0.6);
+      position: relative; z-index: 1;
+    }
+
+    /* Cards grid */
+    .cards-grid {
+      max-width: 1140px; margin: 0 auto;
+      padding: 0 32px 120px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 28px;
+      position: relative; z-index: 1;
+    }
+
+    /* Card wrapper */
+    .card-wrap { perspective: 900px; perspective-origin: 50% 50%; width: 100%; cursor: pointer; }
+
+    /* Card */
+    .card {
+      position: relative; width: 100%; height: 420px;
+      border-radius: 16px; overflow: hidden;
+      border: 1px solid rgba(201,168,76,0.25);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+      transform-style: preserve-3d; will-change: transform;
+      background: #0d1a0d;
+      transition: transform 0.55s cubic-bezier(0.23,1,0.32,1), box-shadow 0.4s, border-color 0.3s;
+    }
+
+    /* Card layers */
+    .c-bg {
+      position: absolute; inset: -8px;
+      transform: translateZ(-20px) scale(1);
+      transition: transform 0.55s cubic-bezier(0.23,1,0.32,1);
+      background-size: cover; background-position: center;
+      filter: brightness(0.55) saturate(0.8);
+    }
+    .c-overlay {
+      position: absolute; inset: 0;
+      transform: translateZ(0px);
+      mix-blend-mode: multiply;
+    }
+    .c-glow {
+      position: absolute; inset: 0;
+      transform: translateZ(2px);
+      pointer-events: none;
+      transition: background 0.05s;
+    }
+    .c-particle {
+      position: absolute; width: 8px; height: 8px;
+      border-radius: 50%; pointer-events: none;
+      background: rgba(255,255,255,0.95);
+      box-shadow: 0 0 12px 4px rgba(201,168,76,0.6), 0 0 4px 1px #fff;
+      transform: translateZ(10px);
+      opacity: 0; transition: opacity 0.15s;
+    }
+    .c-icon {
+      position: absolute; top: 28px; left: 28px;
+      transform: translateZ(20px);
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
+    }
+    .c-divider {
+      position: absolute; left: 28px; top: 94px;
+      width: 40px; height: 1px;
+      background: linear-gradient(90deg, #c9a84c, transparent);
+      transform: translateZ(22px);
+      transition: width 0.4s ease;
+    }
+    .c-text {
+      position: absolute; bottom: 80px; left: 28px; right: 28px;
+      transform: translateZ(40px);
+    }
+    .c-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 26px; font-weight: 600; color: #f5f0e8;
+      margin: 0 0 10px; line-height: 1.2; letter-spacing: 0.01em;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+    }
+    .c-desc {
+      font-size: 13.5px; font-weight: 400;
+      color: rgba(245,240,232,0.72);
+      margin: 0; line-height: 1.6; letter-spacing: 0.015em;
+    }
+    .c-btn {
+      position: absolute; bottom: 24px; left: 28px;
+      transform: translateZ(60px);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .c-btn button {
+      font-size: 12px; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: #1a2f1a; background: linear-gradient(90deg, #c9a84c, #e0c26a);
+      border: none; border-radius: 4px; padding: 8px 20px;
+      cursor: pointer; box-shadow: 0 4px 16px rgba(201,168,76,0.4);
+    }
+    .c-corner {
+      position: absolute; top: 0; right: 0; width: 60px; height: 60px;
+      background: conic-gradient(from 225deg at 100% 0%, rgba(201,168,76,0.15) 0deg, transparent 90deg);
+      transform: translateZ(5px);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid rgba(201,168,76,0.1);
+      padding: 40px; display: flex;
+      justify-content: space-between; align-items: center;
+      position: relative; z-index: 1;
+    }
+    .ft-copy { font-size: 12px; color: rgba(245,240,232,0.3); letter-spacing: 0.04em; }
+    .ft-quote { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 13px; font-style: italic; color: rgba(201,168,76,0.4); }
+
+    @media (max-width: 640px) {
+      header { padding: 0 20px; }
+      nav { display: none; }
+      .cards-grid {
+        grid-template-columns: 1fr;
+        padding: 0 16px 80px;
+      }
+      .card { height: 360px; }
+      footer { flex-direction: column; gap: 12px; text-align: center; padding: 32px 20px; }
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-wrap">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+        <polygon points="18,3 33,28 3,28" stroke="#c9a84c" stroke-width="1.5" fill="none"/>
+        <circle cx="18" cy="20" r="5" fill="#4a7c59" opacity="0.9"/>
+        <line x1="18" y1="3" x2="18" y2="15" stroke="#c9a84c" stroke-width="1" opacity="0.6"/>
+      </svg>
+      <div>
+        <div class="logo-name">API</div>
+        <div class="logo-sub">Estudio de Ingeniería Bioambiental</div>
+      </div>
+    </div>
+    <nav>
+      <a href="servicios.html">Servicios</a>
+      <a href="proyectos.html">Proyectos</a>
+      <a href="nosotros.html">Metodología</a>
+      <a href="contacto.html">Contacto</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <div class="hero" id="hero-text">
+    <p class="hero-label">Ingeniería Bioambiental</p>
+    <h2 class="hero-title">
+      Cada espacio, <em>en armonía</em><br>con su entorno
+    </h2>
+    <p class="hero-desc">
+      Proyectamos edificios que respiran con el paisaje, optimizan sus recursos y minimizan su huella sobre el territorio.
+    </p>
+  </div>
+
+  <div class="gold-rule"></div>
+  <p class="section-label">Nuestros Servicios</p>
+
+  <!-- CARDS -->
+  <div class="cards-grid" id="cards-container"></div>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="ft-copy">© 2026 API — Ingeniería Bioambiental</span>
+    <span class="ft-quote">Construir con la naturaleza, no contra ella.</span>
+  </footer>
+</div>
+
+<script>
+  /* ── Data ─────────────────────────────────── */
+  var SERVICES = [
+    {
+      title: "Diseño Sustentable",
+      desc: "Arquitectura que respeta el ciclo natural del entorno construido.",
+      img: "images/fachada.png",
+      accent: "rgba(74,124,89,0.8)",
+      icon: '<svg viewBox="0 0 48 48" fill="none" width="48" height="48"><path d="M24 4C14 4 7 13 7 22c0 8 5 14 11 17l2 1v4h8v-4l2-1c6-3 11-9 11-17 0-9-7-18-17-18z" fill="#4a7c59" opacity="0.9"/><path d="M24 10c-5 0-10 5-10 12 0 4 2 7 5 9" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round"/><line x1="24" y1="28" x2="24" y2="44" stroke="#c9a84c" stroke-width="1.5"/><line x1="18" y1="36" x2="24" y2="32" stroke="#c9a84c" stroke-width="1.5"/><line x1="30" y1="34" x2="24" y2="30" stroke="#c9a84c" stroke-width="1.5"/></svg>'
+    },
+    {
+      title: "Gestión Ambiental",
+      desc: "Planificación integral de recursos y residuos en cada etapa del proyecto.",
+      img: "images/capabase.png",
+      accent: "rgba(45,90,61,0.8)",
+      icon: '<svg viewBox="0 0 48 48" fill="none" width="48" height="48"><circle cx="24" cy="24" r="16" stroke="#4a7c59" stroke-width="2" fill="none"/><path d="M24 8 A16 16 0 0 1 40 24" stroke="#c9a84c" stroke-width="2.5" stroke-linecap="round"/><path d="M40 24 A16 16 0 0 1 24 40" stroke="#4a7c59" stroke-width="2.5" stroke-linecap="round"/><path d="M24 40 A16 16 0 0 1 8 24" stroke="#c9a84c" stroke-width="2.5" stroke-linecap="round"/><path d="M8 24 A16 16 0 0 1 24 8" stroke="#4a7c59" stroke-width="2.5" stroke-linecap="round"/><polygon points="24,4 20,10 28,10" fill="#c9a84c"/><polygon points="44,24 38,20 38,28" fill="#c9a84c"/><polygon points="24,44 28,38 20,38" fill="#c9a84c"/><polygon points="4,24 10,28 10,20" fill="#c9a84c"/></svg>'
+    },
+    {
+      title: "Eficiencia Energética",
+      desc: "Sistemas pasivos y activos para reducir el consumo al mínimo posible.",
+      img: "images/instalaciones.png",
+      accent: "rgba(90,110,26,0.8)",
+      icon: '<svg viewBox="0 0 48 48" fill="none" width="48" height="48"><circle cx="24" cy="24" r="10" fill="#c9a84c" opacity="0.8"/><circle cx="24" cy="24" r="6" fill="#f5f0e8"/><line x1="24" y1="6" x2="24" y2="11" stroke="#c9a84c" stroke-width="2.5" stroke-linecap="round"/><line x1="24" y1="37" x2="24" y2="42" stroke="#c9a84c" stroke-width="2.5" stroke-linecap="round"/><line x1="6" y1="24" x2="11" y2="24" stroke="#c9a84c" stroke-width="2.5" stroke-linecap="round"/><line x1="37" y1="24" x2="42" y2="24" stroke="#c9a84c" stroke-width="2.5" stroke-linecap="round"/><line x1="12" y1="12" x2="15.5" y2="15.5" stroke="#c9a84c" stroke-width="2.5" stroke-linecap="round"/><line x1="32.5" y1="32.5" x2="36" y2="36" stroke="#c9a84c" stroke-width="2.5" stroke-linecap="round"/><path d="M22 8 L19 18 L23 18 L20 28 L28 16 L23 16 L26 8 Z" fill="#4a7c59" opacity="0.9"/></svg>'
+    },
+    {
+      title: "Bioclimática",
+      desc: "Diseño orientado al clima local: vientos, sol y humedad como aliados.",
+      img: "images/vigas.png",
+      accent: "rgba(26,74,90,0.8)",
+      icon: '<svg viewBox="0 0 48 48" fill="none" width="48" height="48"><path d="M8 24 Q16 16 24 24 Q32 32 40 24" stroke="#4a7c59" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M8 30 Q16 22 24 30 Q32 38 40 30" stroke="#c9a84c" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="32" cy="14" r="7" fill="none" stroke="#f5f0e8" stroke-width="1.5"/><path d="M20 14 Q26 10 32 14 Q38 18 32 22 Q26 26 24 22" fill="#4a7c59" opacity="0.7"/><circle cx="32" cy="14" r="3" fill="#c9a84c"/></svg>'
+    },
+    {
+      title: "Impacto Ambiental",
+      desc: "Evaluación rigurosa del ciclo de vida y huella ecológica de cada obra.",
+      img: "images/instalaciones.png",
+      accent: "rgba(58,42,26,0.8)",
+      icon: '<svg viewBox="0 0 48 48" fill="none" width="48" height="48"><circle cx="20" cy="22" r="12" stroke="#4a7c59" stroke-width="2" fill="none"/><circle cx="20" cy="22" r="5" fill="#4a7c59" opacity="0.6"/><line x1="29" y1="31" x2="42" y2="44" stroke="#c9a84c" stroke-width="3" stroke-linecap="round"/><line x1="20" y1="10" x2="20" y2="7" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round"/><line x1="20" y1="35" x2="20" y2="38" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round"/><line x1="8" y1="22" x2="5" y2="22" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round"/><line x1="32" y1="22" x2="35" y2="22" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round"/></svg>'
+    },
+    {
+      title: "Construcción Verde",
+      desc: "Materialidad responsable, certificación y obra de bajo impacto.",
+      img: "images/vigas.png",
+      accent: "rgba(26,58,26,0.8)",
+      icon: '<svg viewBox="0 0 48 48" fill="none" width="48" height="48"><rect x="10" y="22" width="28" height="20" rx="1" stroke="#4a7c59" stroke-width="2" fill="none"/><polygon points="8,22 24,8 40,22" stroke="#c9a84c" stroke-width="2" fill="none"/><rect x="19" y="30" width="10" height="12" rx="1" fill="#4a7c59" opacity="0.7"/><path d="M30 16 C30 12 34 10 36 13 C38 10 42 11 41 15 C44 15 44 19 41 19 L30 19 Z" fill="#4a7c59" opacity="0.9"/></svg>'
+    }
+  ];
+
+  /* ── Build cards ──────────────────────────── */
+  var container = document.getElementById('cards-container');
+  SERVICES.forEach(function(svc) {
+    var wrap = document.createElement('div');
+    wrap.className = 'card-wrap';
+    wrap.innerHTML =
+      '<div class="card" data-card>' +
+        '<div class="c-bg" style="background-image:url(\'' + svc.img + '\')"></div>' +
+        '<div class="c-overlay" style="background:linear-gradient(160deg,' + svc.accent + ' 0%,rgba(10,20,10,0.75) 60%,rgba(201,168,76,0.08) 100%)"></div>' +
+        '<div class="c-glow"></div>' +
+        '<div class="c-particle"></div>' +
+        '<div class="c-icon">' + svc.icon + '</div>' +
+        '<div class="c-divider"></div>' +
+        '<div class="c-text"><h3 class="c-title">' + svc.title + '</h3><p class="c-desc">' + svc.desc + '</p></div>' +
+        '<div class="c-btn"><button>Ver más →</button></div>' +
+        '<div class="c-corner"></div>' +
+      '</div>';
+    container.appendChild(wrap);
+  });
+
+  /* ── 3D card effect ───────────────────────── */
+  document.querySelectorAll('[data-card]').forEach(function(card) {
+    var bg       = card.querySelector('.c-bg');
+    var glow     = card.querySelector('.c-glow');
+    var divider  = card.querySelector('.c-divider');
+    var btn      = card.querySelector('.c-btn');
+    var particle = card.querySelector('.c-particle');
+
+    var raf = null, active = false;
+    var cur = { rx:0, ry:0, mx:0.5, my:0.5 };
+    var tgt = { rx:0, ry:0, mx:0.5, my:0.5 };
+
+    function tick() {
+      var ease = active ? 0.12 : 0.065;
+      cur.rx += (tgt.rx - cur.rx) * ease;
+      cur.ry += (tgt.ry - cur.ry) * ease;
+      cur.mx += (tgt.mx - cur.mx) * ease;
+      cur.my += (tgt.my - cur.my) * ease;
+
+      card.style.transform = 'rotateX(' + cur.rx + 'deg) rotateY(' + cur.ry + 'deg)';
+      bg.style.transform = 'translateZ(-20px) scale(' + (active ? 1.04 : 1) + ')';
+
+      var gx = cur.mx * 100, gy = cur.my * 100;
+      glow.style.background = 'radial-gradient(circle at ' + gx + '% ' + gy + '%, rgba(201,168,76,' + (active ? 0.18 : 0) + ') 0%, transparent 55%)';
+
+      if (particle) {
+        particle.style.left = 'calc(' + gx + '% - 4px)';
+        particle.style.top  = 'calc(' + gy + '% - 4px)';
+      }
+
+      var still = !active
+        && Math.abs(cur.rx) < 0.02 && Math.abs(cur.ry) < 0.02
+        && Math.abs(cur.mx - 0.5) < 0.002 && Math.abs(cur.my - 0.5) < 0.002;
+
+      raf = still ? null : requestAnimationFrame(tick);
+    }
+
+    function startRaf() { if (!raf) raf = requestAnimationFrame(tick); }
+
+    card.addEventListener('mouseenter', function() {
+      active = true;
+      card.style.borderColor = 'rgba(201,168,76,0.7)';
+      card.style.boxShadow = '0 30px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(201,168,76,0.3)';
+      card.style.transition = 'box-shadow 0.2s, border-color 0.2s';
+      btn.style.opacity = '1'; btn.style.pointerEvents = 'auto';
+      divider.style.width = '64px';
+      if (particle) particle.style.opacity = '1';
+      startRaf();
+    });
+
+    card.addEventListener('mousemove', function(e) {
+      var r = card.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width;
+      var y = (e.clientY - r.top)  / r.height;
+      tgt.ry =  (x - 0.5) * 22;
+      tgt.rx = -(y - 0.5) * 16;
+      tgt.mx = x; tgt.my = y;
+      startRaf();
+    });
+
+    card.addEventListener('mouseleave', function() {
+      active = false;
+      card.style.borderColor = '';
+      card.style.boxShadow = '';
+      card.style.transition = 'transform 0.55s cubic-bezier(0.23,1,0.32,1), box-shadow 0.4s, border-color 0.3s';
+      btn.style.opacity = '0'; btn.style.pointerEvents = 'none';
+      divider.style.width = '40px';
+      if (particle) particle.style.opacity = '0';
+      tgt.rx = 0; tgt.ry = 0;
+      startRaf();
+    });
+  });
+
+  /* ── Hero fade-in ─────────────────────────── */
+  setTimeout(function() {
+    document.getElementById('hero-text').classList.add('visible');
+  }, 100);
+</script>
+</body>
+</html>

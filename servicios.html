@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Servicios de API Ingeniería: cálculo estructural, arquitectura bioambiental, proyectos urbanos, redes de agua, redes cloacales y plantas potabilizadoras en Jujuy, Argentina." />
+  <title>Servicios | API Ingeniería</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: { DEFAULT: '#c9a227', dark: '#a8841f', light: '#d4b53a' },
+            brand: { dark: '#1a2644', navy: '#243158', mid: '#6b7280', light: '#f5f3ee', accent: '#2d6a4f' },
+          },
+          fontFamily: { sans: ['Inter','system-ui','sans-serif'], display: ['Montserrat','system-ui','sans-serif'] },
+        }
+      }
+    }
+  </script>
+  <style>
+    .service-section { scroll-margin-top: 80px; }
+    .service-tag {
+      display: inline-block;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.25em; text-transform: uppercase;
+      color: #c9a227; border: 1px solid rgba(201,162,39,0.4);
+      padding: 4px 14px; margin-bottom: 16px;
+    }
+    .service-icon-box {
+      width: 56px; height: 56px;
+      border: 1px solid rgba(201,162,39,0.35);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+    .service-feature {
+      display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px;
+    }
+    .service-feature-dot {
+      width: 2px; min-height: 18px; background: #c9a227; flex-shrink: 0; margin-top: 4px;
+    }
+    .toc-btn {
+      display: block; width: 100%;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 12px 16px; text-align: left;
+      color: rgba(255,255,255,0.55);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      transition: color 0.2s, background 0.2s;
+      text-decoration: none;
+    }
+    .toc-btn:hover { color: #c9a227; background: rgba(201,162,39,0.05); }
+    .toc-btn.active { color: #c9a227; }
+  </style>
+</head>
+<body class="font-sans bg-white text-brand-dark antialiased">
+
+  <!-- NAV -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 py-5 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between">
+      <a href="index.html"><img src="logo-horizontal.png" alt="API Ingeniería" class="h-11 w-auto" /></a>
+      <div class="hidden lg:flex items-center gap-7">
+        <a href="index.html"     class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white hover:text-primary transition-colors">Inicio</a>
+        <a href="servicios.html" class="nav-link active font-display font-semibold text-xs tracking-widest uppercase text-primary">Servicios</a>
+        <div class="dropdown">
+          <button class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white hover:text-primary transition-colors flex items-center gap-1.5">
+            Especialidad
+            <svg class="w-3 h-3 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="proyectos.html#calculo">Cálculo Estructural</a>
+            <a href="proyectos.html#bioambiental">Arquitectura Bioambiental</a>
+            <a href="proyectos.html#urbano">Proyectos Urbanos</a>
+            <a href="proyectos.html#redes">Redes e Infraestructura</a>
+          </div>
+        </div>
+        <a href="proyectos.html" class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white hover:text-primary transition-colors">Proyectos</a>
+        <a href="nosotros.html"  class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white hover:text-primary transition-colors">Quiénes somos</a>
+        <a href="contacto.html"  class="nav-link font-display font-semibold text-xs tracking-widest uppercase text-white hover:text-primary transition-colors">Contacto</a>
+        <a href="contacto.html#form" class="btn-primary text-xs">Solicitar presupuesto</a>
+      </div>
+      <button id="mobile-menu-btn" class="lg:hidden text-white z-10 p-1" aria-label="Abrir menú">
+        <svg id="icon-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <svg id="icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="mobile-menu" class="lg:hidden" style="background:rgba(26,38,68,0.97);">
+      <div class="max-w-7xl mx-auto px-6 py-8 space-y-1">
+        <a href="index.html"     class="block font-display font-semibold text-xs tracking-widest uppercase text-white/70 hover:text-primary py-3 border-b border-white/8">Inicio</a>
+        <a href="servicios.html" class="block font-display font-semibold text-xs tracking-widest uppercase text-primary py-3 border-b border-white/8">Servicios</a>
+        <a href="proyectos.html" class="block font-display font-semibold text-xs tracking-widest uppercase text-white/70 hover:text-primary py-3 border-b border-white/8">Proyectos</a>
+        <a href="nosotros.html"  class="block font-display font-semibold text-xs tracking-widest uppercase text-white/70 hover:text-primary py-3 border-b border-white/8">Quiénes somos</a>
+        <a href="contacto.html"  class="block font-display font-semibold text-xs tracking-widest uppercase text-white/70 hover:text-primary py-3">Contacto</a>
+        <div class="pt-5"><a href="contacto.html#form" class="btn-primary w-full text-center block">Solicitar presupuesto</a></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- PAGE HERO -->
+  <div class="page-hero pt-20 relative overflow-hidden" style="background:#42495d; min-height:300px; display:flex; align-items:flex-end;">
+    <div class="absolute inset-0 z-0">
+      <img src="calculo1.jpeg" alt="" class="w-full h-full object-cover opacity-15" />
+      <div class="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/70 to-transparent"></div>
+    </div>
+    <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 w-full pb-16">
+      <div class="animate-on-scroll">
+        <span class="section-tag">Lo que hacemos</span>
+        <h1 class="font-display font-light text-white mt-2" style="font-size: clamp(2.4rem, 5vw, 4.5rem); line-height:1.1;">
+          Nuestros <strong class="font-black text-primary">servicios</strong>
+        </h1>
+        <p class="font-sans text-white/60 mt-4 max-w-lg leading-relaxed">Soluciones técnicas integrales desde el cálculo hasta la ejecución, con compromiso ambiental en cada proyecto.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK LINKS (TOC) -->
+  <nav class="sticky z-40 border-b border-white/10 overflow-x-auto" style="background:#1a2644; top:72px;">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="flex">
+        <a href="#calculo"      class="toc-btn whitespace-nowrap" style="border-right:1px solid rgba(255,255,255,0.07); width:auto; display:inline-block; border-bottom:none;">Cálculo Estructural</a>
+        <a href="#bioambiental" class="toc-btn whitespace-nowrap" style="border-right:1px solid rgba(255,255,255,0.07); width:auto; display:inline-block; border-bottom:none;">Bioambiental</a>
+        <a href="#urbano"       class="toc-btn whitespace-nowrap" style="border-right:1px solid rgba(255,255,255,0.07); width:auto; display:inline-block; border-bottom:none;">Proyectos Urbanos</a>
+        <a href="#redes"        class="toc-btn whitespace-nowrap" style="border-right:1px solid rgba(255,255,255,0.07); width:auto; display:inline-block; border-bottom:none;">Redes de Agua</a>
+        <a href="#cloacas"      class="toc-btn whitespace-nowrap" style="border-right:1px solid rgba(255,255,255,0.07); width:auto; display:inline-block; border-bottom:none;">Redes Cloacales</a>
+        <a href="#plantas"      class="toc-btn whitespace-nowrap" style="width:auto; display:inline-block; border-bottom:none;">Plantas Potabilizadoras</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── 1. CÁLCULO ESTRUCTURAL ── -->
+  <section id="calculo" class="service-section py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+        <div class="animate-on-scroll from-left">
+          <div class="service-tag">Especialidad principal</div>
+          <div class="service-icon-box">
+            <svg width="28" height="28" viewBox="0 0 44 44" fill="none">
+              <rect x="6" y="20" width="32" height="6" rx="1" stroke="#c9a227" stroke-width="1.5" fill="none"/>
+              <rect x="10" y="14" width="4" height="6" rx="1" fill="#c9a227" opacity=".7"/>
+              <rect x="30" y="14" width="4" height="6" rx="1" fill="#c9a227" opacity=".7"/>
+              <line x1="14" y1="26" x2="10" y2="38" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="30" y1="26" x2="34" y2="38" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="22" y1="26" x2="22" y2="38" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h2 class="section-heading mb-2">Cálculo Estructural</h2>
+          <div class="gold-line mb-6"></div>
+          <p class="font-sans text-gray-600 text-base leading-relaxed mb-6">
+            Diseño y verificación de estructuras bajo las normativas vigentes CIRSOC e INPRES CIRSOC. Garantizamos seguridad, eficiencia y durabilidad en cada obra, desde vigas y columnas hasta fundaciones especiales.
+          </p>
+          <div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Análisis estático y dinámico conforme a normas antisísmicas vigentes.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Modelado 3D de cargas y esfuerzos en hormigón armado, acero y madera.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Optimización de materiales sin comprometer seguridad ni durabilidad.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Verificación de deformaciones y control de desplazamientos.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Planos y memorias de cálculo completas para visado colegial.</p>
+            </div>
+          </div>
+          <div class="mt-8 flex gap-4">
+            <a href="proyectos.html#calculo" class="btn-primary">Ver proyectos</a>
+            <a href="contacto.html#form" class="btn-outline-dark">Solicitar presupuesto</a>
+          </div>
+        </div>
+
+        <div class="animate-on-scroll from-right relative">
+          <img src="calculo1.jpeg" alt="Cálculo Estructural" class="w-full object-cover h-[220px] sm:h-[340px] lg:h-[460px]" />
+          <div class="absolute -bottom-4 -left-4 w-20 h-20 border-2 border-primary pointer-events-none hidden lg:block"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 2. ARQUITECTURA BIOAMBIENTAL ── -->
+  <section id="bioambiental" class="service-section py-24" style="background:#f5f3ee;">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+        <div class="animate-on-scroll from-left relative order-2 lg:order-1">
+          <img src="arq1.jpeg" alt="Arquitectura Bioambiental" class="w-full object-cover h-[220px] sm:h-[340px] lg:h-[460px]" />
+          <div class="absolute -bottom-4 -right-4 w-20 h-20 border-2 border-primary pointer-events-none hidden lg:block"></div>
+        </div>
+
+        <div class="animate-on-scroll order-1 lg:order-2">
+          <div class="service-tag">Sello diferencial</div>
+          <div class="service-icon-box">
+            <svg width="28" height="28" viewBox="0 0 44 44" fill="none">
+              <path d="M22 4C13 4 7 12 7 20c0 7 4 12 9 15l2 1v4h8v-4l2-1c5-3 9-8 9-15 0-8-6-16-15-16z" fill="#2d6a4f" opacity=".85"/>
+              <path d="M22 9c-4 0-9 5-9 11 0 4 2 7 5 9" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="22" y1="26" x2="22" y2="40" stroke="#c9a227" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <h2 class="section-heading mb-2">Arquitectura Bioambiental</h2>
+          <div class="gold-line mb-6"></div>
+          <p class="font-sans text-gray-600 text-base leading-relaxed mb-6">
+            Diseño bioclimático que optimiza el confort térmico y lumínico usando estrategias pasivas. Proyectamos edificios que respiran con el paisaje, minimizan su huella energética y se adaptan al clima local de la Puna jujeña.
+          </p>
+          <div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Diseño orientado al clima local: vientos, sol y humedad como aliados.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Sistemas pasivos y activos para reducir el consumo al mínimo posible.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Evaluación del ciclo de vida y huella ecológica de cada obra.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Materialidad responsable y construcción de bajo impacto ambiental.</p>
+            </div>
+          </div>
+          <div class="mt-8 flex gap-4">
+            <a href="proyectos.html#bioambiental" class="btn-primary">Ver proyectos</a>
+            <a href="contacto.html#form" class="btn-outline-dark">Solicitar presupuesto</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 3. PROYECTOS URBANOS ── -->
+  <section id="urbano" class="service-section py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+        <div class="animate-on-scroll from-left">
+          <div class="service-tag">Escala territorial</div>
+          <div class="service-icon-box">
+            <svg width="28" height="28" viewBox="0 0 44 44" fill="none">
+              <polygon points="22,4 38,20 6,20" stroke="#c9a227" stroke-width="1.5" fill="none"/>
+              <rect x="6" y="20" width="32" height="20" rx="1" stroke="#c9a227" stroke-width="1.5" fill="none"/>
+              <rect x="16" y="28" width="12" height="12" rx="1" fill="#f5f3ee" stroke="#c9a227" stroke-width="1"/>
+              <path d="M28 10 C28 7 32 6 34 8 C36 6 39 7 38 10 C40 10 40 13 38 13 L28 13 Z" fill="#2d6a4f" opacity=".9"/>
+            </svg>
+          </div>
+          <h2 class="section-heading mb-2">Proyectos Urbanos</h2>
+          <div class="gold-line mb-6"></div>
+          <p class="font-sans text-gray-600 text-base leading-relaxed mb-6">
+            Planificación integral de espacios públicos y desarrollos urbanos que integran movilidad sostenible, paisajismo y accesibilidad universal. Diseñamos planes maestros orientados a la calidad de vida de las comunidades.
+          </p>
+          <div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Planes maestros de espacio público con enfoque en movilidad sostenible.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Diseño de plazas, parques y equipamiento urbano accesible.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Integración de infraestructura verde y corredores paisajísticos.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Coordinación con organismos municipales y provinciales.</p>
+            </div>
+          </div>
+          <div class="mt-8 flex gap-4">
+            <a href="proyectos.html#urbano" class="btn-primary">Ver proyectos</a>
+            <a href="contacto.html#form" class="btn-outline-dark">Solicitar presupuesto</a>
+          </div>
+        </div>
+
+        <div class="animate-on-scroll from-right relative">
+          <img src="proyecto1.jpeg" alt="Proyectos Urbanos" class="w-full object-cover h-[220px] sm:h-[340px] lg:h-[460px]" />
+          <div class="absolute -bottom-4 -left-4 w-20 h-20 border-2 border-primary pointer-events-none hidden lg:block"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 4. REDES DE AGUA ── -->
+  <section id="redes" class="service-section py-24" style="background:#1a2644;">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+        <div class="animate-on-scroll from-left relative order-2 lg:order-1">
+          <img src="redes1.jpeg" alt="Redes de Agua" class="w-full object-cover h-[220px] sm:h-[340px] lg:h-[460px]" />
+          <div class="absolute -bottom-4 -right-4 w-20 h-20 border-2 border-primary pointer-events-none hidden lg:block"></div>
+        </div>
+
+        <div class="animate-on-scroll order-1 lg:order-2">
+          <div class="service-tag" style="color:#c9a227; border-color:rgba(201,162,39,0.4);">Infraestructura hidráulica</div>
+          <div class="service-icon-box">
+            <svg width="28" height="28" viewBox="0 0 44 44" fill="none">
+              <path d="M8 20 Q16 12 22 20 Q28 28 36 20" stroke="#c9a227" stroke-width="2" stroke-linecap="round" fill="none"/>
+              <path d="M8 28 Q16 20 22 28 Q28 36 36 28" stroke="#2d6a4f" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+              <circle cx="22" cy="14" r="5" fill="none" stroke="#c9a227" stroke-width="1.5"/>
+              <circle cx="22" cy="14" r="2" fill="#c9a227"/>
+            </svg>
+          </div>
+          <h2 class="section-heading-light mb-2">Redes de Agua</h2>
+          <div class="gold-line mb-6"></div>
+          <p class="font-sans text-white/65 text-base leading-relaxed mb-6">
+            Diseño, cálculo y documentación de redes de agua potable y acueductos. Desarrollamos soluciones hidráulicas eficientes para comunidades, municipios y desarrollos privados en entornos complejos como la Puna.
+          </p>
+          <div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-white/60 text-sm leading-relaxed">Diseño de redes de distribución de agua potable y acueductos.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-white/60 text-sm leading-relaxed">Cálculo hidráulico y dimensionado de tuberías y cámaras.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-white/60 text-sm leading-relaxed">Relevamiento topográfico y análisis de presiones en la red.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-white/60 text-sm leading-relaxed">Documentación técnica para licitaciones públicas y privadas.</p>
+            </div>
+          </div>
+          <div class="mt-8 flex gap-4">
+            <a href="contacto.html#form" class="btn-primary">Solicitar presupuesto</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 5. REDES CLOACALES ── -->
+  <section id="cloacas" class="service-section py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+        <div class="animate-on-scroll from-left">
+          <div class="service-tag">Saneamiento</div>
+          <div class="service-icon-box">
+            <svg width="28" height="28" viewBox="0 0 44 44" fill="none">
+              <path d="M10 16 C10 10 16 8 22 10 C28 8 34 10 34 16 L34 30 C34 34 30 38 22 38 C14 38 10 34 10 30 Z" stroke="#c9a227" stroke-width="1.5" fill="none"/>
+              <line x1="22" y1="4" x2="22" y2="10" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="16" y1="22" x2="28" y2="22" stroke="#2d6a4f" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="22" y1="16" x2="22" y2="28" stroke="#2d6a4f" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h2 class="section-heading mb-2">Redes Cloacales</h2>
+          <div class="gold-line mb-6"></div>
+          <p class="font-sans text-gray-600 text-base leading-relaxed mb-6">
+            Proyectos de saneamiento con gestión eficiente de efluentes y protección del entorno hídrico. Diseñamos sistemas cloacales que cumplen la normativa vigente y minimizan el impacto ambiental.
+          </p>
+          <div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Diseño de colectores cloacales y redes de saneamiento urbano.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Cálculo de caudales y dimensionado de cámaras sépticas.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Estudio de impacto ambiental del vertido de efluentes.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Gestión de trámites ante organismos de control provincial.</p>
+            </div>
+          </div>
+          <div class="mt-8 flex gap-4">
+            <a href="contacto.html#form" class="btn-primary">Solicitar presupuesto</a>
+          </div>
+        </div>
+
+        <div class="animate-on-scroll from-right relative">
+          <img src="redes2.jpeg" alt="Redes Cloacales" class="w-full object-cover h-[220px] sm:h-[340px] lg:h-[460px]" />
+          <div class="absolute -bottom-4 -left-4 w-20 h-20 border-2 border-primary pointer-events-none hidden lg:block"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 6. PLANTAS POTABILIZADORAS ── -->
+  <section id="plantas" class="service-section py-24" style="background:#f5f3ee;">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+        <div class="animate-on-scroll from-left relative order-2 lg:order-1">
+          <img src="redes3.jpeg" alt="Plantas Potabilizadoras" class="w-full object-cover h-[220px] sm:h-[340px] lg:h-[460px]" />
+          <div class="absolute -bottom-4 -right-4 w-20 h-20 border-2 border-primary pointer-events-none hidden lg:block"></div>
+        </div>
+
+        <div class="animate-on-scroll order-1 lg:order-2">
+          <div class="service-tag">Tratamiento de agua</div>
+          <div class="service-icon-box">
+            <svg width="28" height="28" viewBox="0 0 44 44" fill="none">
+              <circle cx="18" cy="20" r="11" stroke="#c9a227" stroke-width="1.5" fill="none"/>
+              <circle cx="18" cy="20" r="4" fill="#2d6a4f" opacity=".7"/>
+              <line x1="26" y1="28" x2="38" y2="40" stroke="#c9a227" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="18" y1="9" x2="18" y2="6" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="18" y1="32" x2="18" y2="35" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="7" y1="20" x2="4" y2="20" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="29" y1="20" x2="32" y2="20" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h2 class="section-heading mb-2">Plantas Potabilizadoras</h2>
+          <div class="gold-line mb-6"></div>
+          <p class="font-sans text-gray-600 text-base leading-relaxed mb-6">
+            Tratamiento y provisión de agua segura mediante soluciones integrales de potabilización y depuración. Diseñamos plantas adaptadas a las condiciones de la fuente hídrica local y a los estándares de calidad vigentes.
+          </p>
+          <div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Diseño de plantas potabilizadoras y depuradoras de aguas residuales.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Selección y dimensionado de procesos de tratamiento físico-químico.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Análisis de calidad del agua de fuente y estudio de demanda.</p>
+            </div>
+            <div class="service-feature">
+              <div class="service-feature-dot"></div>
+              <p class="font-sans text-gray-600 text-sm leading-relaxed">Documentación ejecutiva y asistencia técnica en obra.</p>
+            </div>
+          </div>
+          <div class="mt-8 flex gap-4">
+            <a href="contacto.html#form" class="btn-primary">Solicitar presupuesto</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="py-20" style="background:#1a2644;">
+    <div class="max-w-3xl mx-auto px-6 lg:px-10 text-center animate-on-scroll">
+      <div class="gold-line mx-auto mb-8"></div>
+      <h2 class="section-heading-light mb-4">
+        ¿Tenés un proyecto en mente?
+      </h2>
+      <p class="font-sans text-white/55 text-base leading-relaxed mb-8 max-w-lg mx-auto">
+        Contanos tu idea y te preparamos una propuesta técnica personalizada. Sin compromiso.
+      </p>
+      <div class="flex flex-wrap gap-4 justify-center">
+        <a href="contacto.html#form" class="btn-primary">Solicitar presupuesto</a>
+        <a href="https://wa.me/543885853397" target="_blank" rel="noopener" class="btn-outline-white">Escribir por WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="pt-16 pb-8" style="background:#111827;">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/8">
+        <div class="col-span-2 lg:col-span-1">
+          <img src="logo-horizontal.png" alt="API Ingeniería" class="h-12 w-auto mb-4" />
+          <p class="font-sans text-white/40 text-sm leading-relaxed max-w-xs">Diseñamos espacios sostenibles que inspiran el futuro.</p>
+          <div class="flex gap-3 mt-5">
+            <a href="https://wa.me/543885853397" target="_blank" rel="noopener" aria-label="WhatsApp" class="w-8 h-8 border border-white/15 flex items-center justify-center text-white/40 hover:text-primary hover:border-primary transition-colors">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            </a>
+            <a href="https://www.youtube.com/@AlfredoPerulliniIngenieria-API" target="_blank" rel="noopener" aria-label="YouTube" class="w-8 h-8 border border-white/15 flex items-center justify-center text-white/40 hover:text-primary hover:border-primary transition-colors">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+            </a>
+          </div>
+        </div>
+        <div>
+          <h4 class="font-display font-semibold text-xs tracking-[0.2em] text-white/30 uppercase mb-5">Navegación</h4>
+          <ul class="space-y-3">
+            <li><a href="index.html"     class="footer-link">Inicio</a></li>
+            <li><a href="servicios.html" class="footer-link" style="color:#c9a227;">Servicios</a></li>
+            <li><a href="proyectos.html" class="footer-link">Proyectos</a></li>
+            <li><a href="nosotros.html"  class="footer-link">Quiénes somos</a></li>
+            <li><a href="contacto.html"  class="footer-link">Contacto</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-display font-semibold text-xs tracking-[0.2em] text-white/30 uppercase mb-5">Servicios</h4>
+          <ul class="space-y-3">
+            <li><a href="#calculo"      class="footer-link">Cálculo Estructural</a></li>
+            <li><a href="#bioambiental" class="footer-link">Arq. Bioambiental</a></li>
+            <li><a href="#urbano"       class="footer-link">Proyectos Urbanos</a></li>
+            <li><a href="#redes"        class="footer-link">Redes de Agua</a></li>
+            <li><a href="#plantas"      class="footer-link">Plantas Potabilizadoras</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-display font-semibold text-xs tracking-[0.2em] text-white/30 uppercase mb-5">Contacto</h4>
+          <ul class="space-y-4 text-sm">
+            <li class="flex gap-3 items-center">
+              <svg class="w-4 h-4 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              <a href="https://wa.me/543885853397" target="_blank" rel="noopener" class="footer-link">+54 388 585-3397</a>
+            </li>
+            <li class="flex gap-3 items-start">
+              <svg class="w-4 h-4 text-primary flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span class="text-white/40 leading-relaxed">San Salvador de Jujuy<br>Jujuy, Argentina</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="pt-8 text-center">
+        <p class="font-sans text-white/20 text-xs">© 2024 Estudio de Ingeniería Perullini. Todos los derechos reservados.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* Navbar scroll */
+    const navbar = document.getElementById('navbar');
+    function updateNavbar() {
+      if (window.scrollY > 60) {
+        navbar.classList.add('navbar-scrolled');
+        navbar.style.paddingTop = '12px';
+        navbar.style.paddingBottom = '12px';
+      } else {
+        navbar.classList.remove('navbar-scrolled');
+        navbar.style.paddingTop = '';
+        navbar.style.paddingBottom = '';
+      }
+    }
+    window.addEventListener('scroll', updateNavbar, { passive: true });
+    updateNavbar();
+
+    /* Mobile menu */
+    const btn = document.getElementById('mobile-menu-btn');
+    const menu = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('icon-open');
+    const iconClose = document.getElementById('icon-close');
+    let open = false;
+    btn.addEventListener('click', () => {
+      open = !open; menu.classList.toggle('open', open);
+      iconOpen.classList.toggle('hidden', open); iconClose.classList.toggle('hidden', !open);
+    });
+
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('animated'); obs.unobserve(e.target); } });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.animate-on-scroll').forEach(el => obs.observe(el));
+    requestAnimationFrame(() => {
+      document.querySelectorAll('.page-hero .animate-on-scroll').forEach(el => { el.classList.add('animated'); obs.unobserve(el); });
+    });
+
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', function(e) {
+        const t = document.querySelector(this.getAttribute('href'));
+        if (t) {
+          e.preventDefault();
+          const offset = document.getElementById('navbar').offsetHeight + 56;
+          window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
